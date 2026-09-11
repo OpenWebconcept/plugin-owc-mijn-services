@@ -400,7 +400,7 @@ abstract class Block
 	/**
 	 * Applies the client side filters to a page of fetched zaken.
 	 *
-	 * @since NEXT
+	 * @since 0.23.0
 	 *
 	 * @param Zaak[]                           $zaken
 	 * @param string                           $supplier_name
