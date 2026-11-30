@@ -48,12 +48,15 @@ class ZaakStatusService
 	{
 		$statustypen        = $zaak->zaaktype?->statustypen;
 		$statustypen_by_url = self::map_statustypen_by_url( $statustypen );
+		$volgnummers_by_url = self::normalize_volgnummers( $statustypen );
 		$statussen          = self::get_sorted_relevant_statussen( $zaak, $statustypen_by_url, $filter_by_informeren );
 
 		$steps = array();
 
 		foreach ($statussen->all() as $index => $status) {
-			$steps[] = self::build_checked_step( $index, $status, $statustypen_by_url[ $status->getAttributeValue( 'statustype' ) ], $hide_volgnummers );
+			$statustype_url = $status->getAttributeValue( 'statustype' );
+			$volgnummer     = $hide_volgnummers ? null : ( $volgnummers_by_url[ $statustype_url ] ?? null );
+			$steps[]        = self::build_checked_step( $index, $status, $statustypen_by_url[ $statustype_url ], $volgnummer );
 		}
 
 		if ($hide_status_steps_without_date) {
@@ -93,6 +96,28 @@ class ZaakStatusService
 	}
 
 	/**
+	 * Maps every statustype URL to its 1-based position when sorted by 'volgnummer', so the
+	 * shown volgnummers run 1, 2, 3, ... regardless of the numbering a supplier uses. Same
+	 * approach as the ZaakSteps cast of the ZGW API library, which is no longer used here.
+	 *
+	 * @return array<string, int>
+	 */
+	private static function normalize_volgnummers( ?Collection $statustypen ): array
+	{
+		$volgnummers = array();
+
+		if ( ! $statustypen) {
+			return $volgnummers;
+		}
+
+		foreach (array_values( $statustypen->sortByAttribute( 'volgnummer' )->all() ) as $position => $statustype) {
+			$volgnummers[ $statustype->url ] = $position + 1;
+		}
+
+		return $volgnummers;
+	}
+
+	/**
 	 * Filters out statuses without a known statustype or date, then sorts the remainder by
 	 * date/time. When $filter_by_informeren is enabled, statuses whose statustype has
 	 * 'informeren' explicitly set to false are filtered out too; keep this disabled for
@@ -129,14 +154,14 @@ class ZaakStatusService
 	/**
 	 * Builds a single step for a status that has already been reached.
 	 */
-	private static function build_checked_step( int $index, Status $status, Statustype $statustype, bool $hide_volgnummers ): array
+	private static function build_checked_step( int $index, Status $status, Statustype $statustype, ?int $volgnummer ): array
 	{
 		return array(
 			'id'     => 'step-' . $index,
 			'title'  => $statustype->getValue( 'omschrijving', '' ),
 			'status' => 'checked',
 			'date'   => wp_date( get_option( 'date_format' ), $status->datumStatusGezet->getTimestamp() ),
-			'meta'   => $hide_volgnummers ? null : 'Volgnummer: ' . $statustype->volgnummer(),
+			'meta'   => null === $volgnummer ? null : 'Volgnummer: ' . $volgnummer,
 		);
 	}
 
