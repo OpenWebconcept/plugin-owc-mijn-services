@@ -328,7 +328,7 @@ class OptionsPageRegistrar
 		$options->add_field(
 			array(
 				'name'            => __( 'Statussen zonder informeren verbergen', 'owc-mijn-services' ),
-				'desc'            => __( 'Schakel deze optie in om statussen te verbergen waarvan het statustype \'informeren\' op nee/false heeft staan. Schakel dit alleen in als de zaaksysteemleverancier dit veld betrouwbaar ondersteunt, anders kunnen alle statussen verborgen worden. Standaard worden alle statussen getoond.', 'owc-mijn-services' ),
+				'desc'            => __( 'Schakel deze optie in om statussen te verbergen waarvan het statustype \'informeren\' op nee/false heeft staan. Eindstatussen en de nog niet bereikte status worden altijd getoond. Schakel dit alleen in als de zaaksysteemleverancier dit veld betrouwbaar ondersteunt, anders kunnen statussen onterecht verborgen worden. Standaard worden alle statussen getoond.', 'owc-mijn-services' ),
 				'id'              => 'owc-mijn-services-filter-statussen-by-informeren',
 				'type'            => 'checkbox',
 				'sanitization_cb' => function ( $value ) {

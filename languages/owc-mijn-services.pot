@@ -275,7 +275,7 @@ msgid "Statussen zonder informeren verbergen"
 msgstr ""
 
 #: src/Settings/OptionsPageRegistrar.php:331
-msgid "Schakel deze optie in om statussen te verbergen waarvan het statustype 'informeren' op nee/false heeft staan. Schakel dit alleen in als de zaaksysteemleverancier dit veld betrouwbaar ondersteunt, anders kunnen alle statussen verborgen worden. Standaard worden alle statussen getoond."
+msgid "Schakel deze optie in om statussen te verbergen waarvan het statustype 'informeren' op nee/false heeft staan. Eindstatussen en de nog niet bereikte status worden altijd getoond. Schakel dit alleen in als de zaaksysteemleverancier dit veld betrouwbaar ondersteunt, anders kunnen statussen onterecht verborgen worden. Standaard worden alle statussen getoond."
 msgstr ""
 
 #. translators: %d: number of removed rows.

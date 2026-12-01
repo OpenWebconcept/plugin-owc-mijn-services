@@ -42,6 +42,11 @@ class ZaakStatusService
 	 * open (not yet reached) step. When there are no statuses yet, the first status type
 	 * is shown instead, also as an open step.
 	 *
+	 * When $filter_by_informeren is enabled, reached statuses whose statustype has
+	 * 'informeren' explicitly set to false are hidden. The final status and the open step
+	 * are always shown, since they anchor the overview: without them a citizen can't see
+	 * where the process is heading or that it has been completed.
+	 *
 	 * @return array<int, array<string, mixed>>
 	 */
 	public static function get_steps( Zaak $zaak, bool $hide_volgnummers = false, bool $filter_by_informeren = false, bool $hide_status_steps_without_date = false ): array
@@ -49,7 +54,8 @@ class ZaakStatusService
 		$statustypen        = $zaak->zaaktype?->statustypen;
 		$statustypen_by_url = self::map_statustypen_by_url( $statustypen );
 		$volgnummers_by_url = self::normalize_volgnummers( $statustypen );
-		$statussen          = self::get_sorted_relevant_statussen( $zaak, $statustypen_by_url, $filter_by_informeren );
+		$reached_statussen  = self::get_sorted_reached_statussen( $zaak, $statustypen_by_url );
+		$statussen          = $filter_by_informeren ? self::filter_by_informeren( $reached_statussen, $statustypen_by_url ) : $reached_statussen;
 
 		$steps = array();
 
@@ -63,9 +69,9 @@ class ZaakStatusService
 			return $steps;
 		}
 
-		$open_step = $statussen->isEmpty()
+		$open_step = $reached_statussen->isEmpty()
 			? self::build_first_statustype_step( $statustypen )
-			: self::build_end_statustype_step( $statussen, $statustypen_by_url, $statustypen );
+			: self::build_end_statustype_step( $reached_statussen, $statustypen_by_url, $statustypen );
 
 		if (null !== $open_step) {
 			$steps[] = $open_step;
@@ -119,28 +125,15 @@ class ZaakStatusService
 
 	/**
 	 * Filters out statuses without a known statustype or date, then sorts the remainder by
-	 * date/time. When $filter_by_informeren is enabled, statuses whose statustype has
-	 * 'informeren' explicitly set to false are filtered out too; keep this disabled for
-	 * suppliers that don't reliably populate this field, since it would otherwise hide
-	 * every status.
+	 * date/time.
 	 *
 	 * @param array<string, Statustype> $statustypen_by_url
 	 */
-	private static function get_sorted_relevant_statussen( Zaak $zaak, array $statustypen_by_url, bool $filter_by_informeren ): Collection
+	private static function get_sorted_reached_statussen( Zaak $zaak, array $statustypen_by_url ): Collection
 	{
 		$statussen = $zaak->statussen->filter(
-			function ( $status ) use ( $statustypen_by_url, $filter_by_informeren ) {
-				$statustype = $statustypen_by_url[ $status->getAttributeValue( 'statustype' ) ] ?? null;
-
-				if ( ! $statustype || ! $status->datumStatusGezet) {
-					return false;
-				}
-
-				if ( ! $filter_by_informeren) {
-					return true;
-				}
-
-				return false !== $statustype->getValue( 'informeren', true ); // Default is true so statuses are shown unless explicitly hidden.
+			function ( $status ) use ( $statustypen_by_url ) {
+				return isset( $statustypen_by_url[ $status->getAttributeValue( 'statustype' ) ] ) && $status->datumStatusGezet;
 			}
 		);
 
@@ -149,6 +142,34 @@ class ZaakStatusService
 				return $a->datumStatusGezet->getTimestamp() <=> $b->datumStatusGezet->getTimestamp();
 			}
 		);
+	}
+
+	/**
+	 * Filters out statuses whose statustype has 'informeren' explicitly set to false, except
+	 * for the final status. Only use this for suppliers that reliably populate this field,
+	 * since it would otherwise hide every status.
+	 *
+	 * @param Collection                $statussen
+	 * @param array<string, Statustype> $statustypen_by_url
+	 */
+	private static function filter_by_informeren( Collection $statussen, array $statustypen_by_url ): Collection
+	{
+		return $statussen->filter(
+			function ( $status ) use ( $statustypen_by_url ) {
+				$statustype = $statustypen_by_url[ $status->getAttributeValue( 'statustype' ) ];
+
+				return (bool) $statustype->getValue( 'isEindstatus', false ) || ! self::is_hidden_by_informeren( $statustype );
+			}
+		);
+	}
+
+	/**
+	 * Defaults to shown when 'informeren' is missing, so statustypen are only hidden when
+	 * explicitly set to false.
+	 */
+	private static function is_hidden_by_informeren( Statustype $statustype ): bool
+	{
+		return false === $statustype->getValue( 'informeren', true );
 	}
 
 	/**
