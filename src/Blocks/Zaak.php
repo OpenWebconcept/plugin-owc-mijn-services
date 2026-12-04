@@ -43,6 +43,10 @@ class Zaak extends Block
 			return owc_mijn_services_render_view( 'owc-error', array( 'message' => __( 'Er is geen zaaknummer of leverancier opgegeven om de zaak te kunnen tonen.', 'owc-mijn-services' ) ) );
 		}
 
+		if ( ! BlockServiceProvider::is_valid_identification( $identification )) {
+			return owc_mijn_services_render_view( 'owc-error', array( 'message' => __( 'De opgevraagde zaak is niet gevonden.', 'owc-mijn-services' ) ) );
+		}
+
 		try {
 			$this->client                      = apiClientManager()->getClient( $supplier );
 			$this->single_client_supplier_name = $supplier;

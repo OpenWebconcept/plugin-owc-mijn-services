@@ -45,6 +45,13 @@ class BlockServiceProvider extends ServiceProvider
 	public const QUERY_VAR_ZAAK_IDENTIFICATION          = 'owc-zaaknummer';
 	public const QUERY_VAR_ZAAK_DOWNLOAD_IDENTIFICATION = 'owc-zaak-download-nummer';
 
+	/**
+	 * Characters allowed in the (encoded) zaak and download identifications, matching the rewrite rules.
+	 *
+	 * @since NEXT
+	 */
+	private const IDENTIFICATION_PATTERN = '/^[a-zA-Z0-9.-]+$/';
+
 	public bool $zaak_client_options_inline_script_added = false;
 
 	/**
@@ -58,6 +65,20 @@ class BlockServiceProvider extends ServiceProvider
 		add_filter( 'block_categories_all', $this->register_block_category( ... ), 10, 2 );
 		add_action( 'init', $this->register_blocks( ... ) );
 		add_action( 'template_redirect', $this->maybe_handle_information_object_download( ... ) );
+	}
+
+	/**
+	 * Whether the given (encoded) zaak or download identification only contains the characters the
+	 * rewrite rules allow. The query vars are also accepted as plain query string parameters, which
+	 * bypass the rewrite rules, and the identifications end up unencoded in ZGW API requests. A value
+	 * containing e.g. '&' or '=' could otherwise add or override query parameters of those requests,
+	 * such as the BSN filter.
+	 *
+	 * @since NEXT
+	 */
+	public static function is_valid_identification( string $identification ): bool
+	{
+		return 1 === preg_match( self::IDENTIFICATION_PATTERN, $identification );
 	}
 
 	public function add_query_vars( array $vars ): array
