@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [v0.23.1] - 2026-12-04
 
 -   Fixed: admin-only settings reset on save by non-administrators
 
