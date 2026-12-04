@@ -66,6 +66,12 @@ class InformatieObjectDownloadService
 			return '';
 		}
 
+		if ( ! BlockServiceProvider::is_valid_identification( $download_identification ) || ! BlockServiceProvider::is_valid_identification( $identification )) {
+			LoggerService::log( 'notice', 'OWC\\My_Services: Download of informatieobject blocked, invalid zaak or download identification.' );
+
+			return '';
+		}
+
 		try {
 			$e_herkenning = eHerkenning::make();
 
@@ -118,6 +124,10 @@ class InformatieObjectDownloadService
 				)
 			);
 
+			return '';
+		}
+
+		if ( ! $this->information_object_is_downloadable( $zaakinformatie_object, $download_identification, $identification )) {
 			return '';
 		}
 
@@ -204,15 +214,45 @@ class InformatieObjectDownloadService
 
 		return $zaakinformatie_objecten->first(
 			function ( $key, Zaakinformatieobject $zaakinformatie_object ) use ( $download_identification ) {
-				$matches = basename( (string) $zaakinformatie_object?->url ) === $download_identification;
-
-				if ( ! $matches) {
-					$matches = basename( (string) $zaakinformatie_object?->informatieobject?->url ) === $download_identification;
-				}
+				// Only match on the enkelvoudiginformatieobject, since that's what gets downloaded by this
+				// identification (see downloadUrl()). Matching on the zaakinformatieobject's own id as well
+				// would authorise the download of an unrelated enkelvoudiginformatieobject with that id.
+				$matches = basename( (string) $zaakinformatie_object?->informatieobject?->url ) === $download_identification;
 
 				return $matches ? $zaakinformatie_object : null;
 			}
 		);
+	}
+
+	/**
+	 * Applies the same rules as the downloadUrl() macro, which hides the download link of classified
+	 * documents and documents without a final status. Without this check those documents could still
+	 * be downloaded by requesting the download URL directly.
+	 *
+	 * @since NEXT
+	 */
+	private function information_object_is_downloadable( Zaakinformatieobject $zaakinformatie_object, string $download_identification, string $identification ): bool
+	{
+		$informatieobject = $zaakinformatie_object->informatieobject;
+
+		if ( $informatieobject instanceof Enkelvoudiginformatieobject
+			&& null !== $informatieobject->vertrouwelijkheidaanduiding
+			&& ! $informatieobject->isClassified()
+			&& $informatieobject->hasFinalStatus()
+		) {
+			return true;
+		}
+
+		LoggerService::log(
+			'notice',
+			sprintf(
+				"OWC\\My_Services: Download of informatieobject with identification '%s' for zaak '%s' blocked, document is classified or has no final status.",
+				$download_identification,
+				$identification
+			)
+		);
+
+		return false;
 	}
 
 	/**
