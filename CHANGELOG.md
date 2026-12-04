@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+-   Fixed: admin-only settings reset on save by non-administrators
+
 ## [v0.23.0]  - 2026-11-23
 
 -   Added: option to only show current zaken in mijn zaken block

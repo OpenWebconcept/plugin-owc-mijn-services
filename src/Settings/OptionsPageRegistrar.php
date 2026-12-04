@@ -82,8 +82,13 @@ class OptionsPageRegistrar
 			)
 		);
 
-		$admin_only_show_on_cb = function () {
-			return current_user_can( 'manage_options' );
+		// CMB2 saves every registered field, whether or not show_on_cb rendered it. Admin-only
+		// fields are therefore also excluded from saving ('save_field'), otherwise a save by a
+		// non-administrator would reset them because their values aren't submitted.
+		$is_admin = current_user_can( 'manage_options' );
+
+		$admin_only_show_on_cb = function () use ( $is_admin ) {
+			return $is_admin;
 		};
 
 		$allowed_settings_show_on_cb = function () use ( $allowed_settings_capability ) {
@@ -100,6 +105,7 @@ class OptionsPageRegistrar
 					return $this->handle_unchecked_checkbox( $value );
 				},
 				'show_on_cb'      => $admin_only_show_on_cb,
+				'save_field'      => $is_admin,
 			)
 		);
 
@@ -113,6 +119,7 @@ class OptionsPageRegistrar
 					return $this->handle_unchecked_checkbox( $value );
 				},
 				'show_on_cb'      => $admin_only_show_on_cb,
+				'save_field'      => $is_admin,
 			)
 		);
 
@@ -270,6 +277,7 @@ class OptionsPageRegistrar
 					return is_array( $value ) ? array_values( array_filter( $value, 'is_string' ) ) : array();
 				},
 				'show_on_cb'        => $admin_only_show_on_cb,
+				'save_field'        => $is_admin,
 			)
 		);
 
@@ -283,6 +291,7 @@ class OptionsPageRegistrar
 					return $this->handle_unchecked_checkbox( $value );
 				},
 				'show_on_cb'      => $admin_only_show_on_cb,
+				'save_field'      => $is_admin,
 			)
 		);
 
@@ -296,6 +305,7 @@ class OptionsPageRegistrar
 					return $this->handle_unchecked_checkbox( $value );
 				},
 				'show_on_cb'      => $admin_only_show_on_cb,
+				'save_field'      => $is_admin,
 			)
 		);
 
