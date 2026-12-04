@@ -35,8 +35,6 @@ use OWC\ZGW\Entities\Zaakinformatieobject;
 use OWC\ZGW\Support\Collection;
 use OWC\ZGW\Support\ZaakIdEncoderDecoder;
 use OWC\My_Services\Services\LoggerService;
-use OWC\ZGW\Http\Response;
-use WP_Filesystem_Base;
 
 use function OWC\ZGW\apiClientManager;
 
@@ -56,14 +54,28 @@ class InformatieObjectDownloadService
 	protected string $vestigings_nummer;
 	protected string $rsin;
 
-	public function download_file_from_request(): string
+	/**
+	 * Validates the download request and returns the requested document, or null when it may not
+	 * be downloaded. The document is kept in memory and never written to disk.
+	 *
+	 * @since NEXT Returns the document instead of the path of a file written to disk.
+	 *
+	 * @return array{name: string, content: string}|null
+	 */
+	public function download_file_from_request(): ?array
 	{
 		$download_identification = (string) get_query_var( BlockServiceProvider::QUERY_VAR_ZAAK_DOWNLOAD_IDENTIFICATION );
 		$identification          = (string) get_query_var( BlockServiceProvider::QUERY_VAR_ZAAK_IDENTIFICATION );
 		$supplier                = (string) get_query_var( BlockServiceProvider::QUERY_VAR_SUPPLIER );
 
 		if ( ! $download_identification || ! $identification || ! $supplier) {
-			return '';
+			return null;
+		}
+
+		if ( ! BlockServiceProvider::is_valid_identification( $download_identification ) || ! BlockServiceProvider::is_valid_identification( $identification )) {
+			LoggerService::log( 'notice', 'OWC\\My_Services: Download of informatieobject blocked, invalid zaak or download identification.' );
+
+			return null;
 		}
 
 		try {
@@ -80,7 +92,7 @@ class InformatieObjectDownloadService
 		} catch (Exception $e) {
 			LoggerService::log_exception( $e, array( 'context' => 'Error retrieving authentication details for file download.' ) );
 
-			return '';
+			return null;
 		}
 
 		$supplier_name = $this->supplier_key_to_name( $supplier );
@@ -90,7 +102,7 @@ class InformatieObjectDownloadService
 		$zaak           = $this->validate_zaak( $identification, $supplier_name );
 
 		if ( ! $zaak instanceof Zaak) {
-			return '';
+			return null;
 		}
 
 		if ( ! ZaaktypeStartDates::resolve()->allows_zaak( $zaak, $supplier_name )) {
@@ -103,7 +115,7 @@ class InformatieObjectDownloadService
 				)
 			);
 
-			return '';
+			return null;
 		}
 
 		$zaakinformatie_object = $this->find_zaak_informatieobject( $zaak, $download_identification );
@@ -118,7 +130,11 @@ class InformatieObjectDownloadService
 				)
 			);
 
-			return '';
+			return null;
+		}
+
+		if ( ! $this->information_object_is_downloadable( $zaakinformatie_object, $download_identification, $identification )) {
+			return null;
 		}
 
 		$allowed_per_supplier = (array) ContainerResolver::make()->get( 'display.allowed-informatieobjecttypen' );
@@ -126,7 +142,7 @@ class InformatieObjectDownloadService
 
 		if ( 0 < count( $allowed_for_supplier )) {
 			if ( ! $this->validate_information_object_to_configured_types( $allowed_for_supplier, $zaakinformatie_object, $download_identification, $identification )) {
-				return '';
+				return null;
 			}
 		}
 
@@ -135,18 +151,13 @@ class InformatieObjectDownloadService
 		} catch (Exception $e) {
 			LoggerService::log_exception( $e, array( 'context' => "Error downloading informatieobject with identification '{$download_identification}' for zaak '{$identification}' from supplier '{$supplier}'" ) );
 
-			return '';
+			return null;
 		}
 
-		if ( ! $this->prepare_download( $download_identification, $response )) {
-			return '';
-		}
-
-		if ( ! $this->download_is_valid( $download_identification )) {
-			return '';
-		}
-
-		return $download_identification;
+		return array(
+			'name'    => $download_identification,
+			'content' => $response->getBody(),
+		);
 	}
 
 	protected function validate_zaak( string $identification, string $supplier_name ): ?Zaak
@@ -204,15 +215,45 @@ class InformatieObjectDownloadService
 
 		return $zaakinformatie_objecten->first(
 			function ( $key, Zaakinformatieobject $zaakinformatie_object ) use ( $download_identification ) {
-				$matches = basename( (string) $zaakinformatie_object?->url ) === $download_identification;
-
-				if ( ! $matches) {
-					$matches = basename( (string) $zaakinformatie_object?->informatieobject?->url ) === $download_identification;
-				}
+				// Only match on the enkelvoudiginformatieobject, since that's what gets downloaded by this
+				// identification (see downloadUrl()). Matching on the zaakinformatieobject's own id as well
+				// would authorise the download of an unrelated enkelvoudiginformatieobject with that id.
+				$matches = basename( (string) $zaakinformatie_object?->informatieobject?->url ) === $download_identification;
 
 				return $matches ? $zaakinformatie_object : null;
 			}
 		);
+	}
+
+	/**
+	 * Applies the same rules as the downloadUrl() macro, which hides the download link of classified
+	 * documents and documents without a final status. Without this check those documents could still
+	 * be downloaded by requesting the download URL directly.
+	 *
+	 * @since NEXT
+	 */
+	private function information_object_is_downloadable( Zaakinformatieobject $zaakinformatie_object, string $download_identification, string $identification ): bool
+	{
+		$informatieobject = $zaakinformatie_object->informatieobject;
+
+		if ( $informatieobject instanceof Enkelvoudiginformatieobject
+			&& null !== $informatieobject->vertrouwelijkheidaanduiding
+			&& ! $informatieobject->isClassified()
+			&& $informatieobject->hasFinalStatus()
+		) {
+			return true;
+		}
+
+		LoggerService::log(
+			'notice',
+			sprintf(
+				"OWC\\My_Services: Download of informatieobject with identification '%s' for zaak '%s' blocked, document is classified or has no final status.",
+				$download_identification,
+				$identification
+			)
+		);
+
+		return false;
 	}
 
 	/**
@@ -231,58 +272,6 @@ class InformatieObjectDownloadService
 					"OWC\My_Services: Download of informatieobject with identification '%s' for zaak '%s' blocked, informatieobjecttype is not allowed.",
 					$download_identification,
 					$identification
-				)
-			);
-
-			return false;
-		}
-
-		return true;
-	}
-
-	/**
-	 * Prepare the download by writing the response body to a file.
-	 *
-	 * @since 0.11.0
-	 */
-	private function prepare_download( string $download_identification, Response $response ): bool
-	{
-		global $wp_filesystem;
-
-		if ( ! $wp_filesystem instanceof WP_Filesystem_Base) {
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-			WP_Filesystem( false, false, true );
-		}
-
-		// Check if the file was written unsuccessfully.
-		if ( ! $wp_filesystem instanceof WP_Filesystem_Base || ! $wp_filesystem->put_contents( $download_identification, $response->getBody(), FS_CHMOD_FILE )) {
-			LoggerService::log(
-				'error',
-				sprintf(
-					'OWC\My_Services: %s',
-					'Informationobject download failed, could not write the file to disk.'
-				)
-			);
-
-			return false;
-		}
-
-		return true;
-	}
-
-	/**
-	 * Check if the file does not exist or is not readable.
-	 *
-	 * @since 0.11.0
-	 */
-	private function download_is_valid( string $download_identification ): bool
-	{
-		if ( ! file_exists( $download_identification ) || ! is_readable( $download_identification )) {
-			LoggerService::log(
-				'error',
-				sprintf(
-					'OWC\My_Services: %s',
-					'Informationobject download failed, the file does not exist or is not readable.'
 				)
 			);
 
