@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use DI\Container;
+use Exception;
 use OWC\My_Services\Settings\InformatieobjecttypeCatalog;
 use OWC\My_Services\Settings\OptionsPageRegistrar;
 use OWC\My_Services\Settings\Settings;
@@ -173,13 +174,51 @@ return array(
 	'message.logger.active'                  => function ( Container $container ) {
 		return (bool) $container->make( 'zgw.settings', array( 'owc-mijn-services-enable-logging' ) );
 	},
-	'message.logger.path'                    => sprintf( '%s/owc-my-services-log.json', dirname( ABSPATH ) ),
+	/**
+	 * The default dirname(ABSPATH) resolves to the public webroot when WordPress
+	 * is installed in a subdirectory (e.g. Bedrock), so allow overriding it.
+	 * Resolves to null when the directory is invalid, in which case file logging is skipped.
+	 *
+	 * @since NEXT
+	 */
+	'message.logger.directory'               => function ( Container $container ) {
+		$directory = defined( 'OWC_MY_SERVICES_LOG_DIR' ) ? OWC_MY_SERVICES_LOG_DIR : dirname( ABSPATH );
+		$directory = apply_filters( 'owcms::logger/log_directory', $directory );
+
+		if ( ! is_string( $directory ) || '' === $directory || ! is_dir( $directory ) || ! wp_is_writable( $directory )) {
+			if ( $container->get( 'message.logger.active' )) {
+				/** This action is documented in src/Services/LoggerService.php */
+				do_action(
+					'owcms::exception/intercept',
+					new Exception( sprintf( 'Log directory "%s" does not exist or is not writable, file logging is disabled.', is_string( $directory ) ? $directory : gettype( $directory ) ), 300 ),
+					'warning'
+				);
+			}
+
+			return null;
+		}
+
+		return untrailingslashit( $directory );
+	},
+	'message.logger.path'                    => function ( Container $container ) {
+		$directory = $container->get( 'message.logger.directory' );
+
+		return null === $directory ? null : sprintf( '%s/owc-my-services-log.json', $directory );
+	},
 	'message.logger'                         => function ( Container $container ) {
-		$logger   = new \Monolog\Logger( 'owc_my_services_log' );
+		$logger = new \Monolog\Logger( 'owc_my_services_log' );
+		$path   = $container->get( 'message.logger.path' );
+
+		if (null === $path) {
+			$logger->pushHandler( new \Monolog\Handler\NullHandler() );
+
+			return $logger;
+		}
+
 		$maxFiles = apply_filters( 'owcms::logger/rotating_filer_handler_max_files', OWC_MY_SERVICES_LOGGER_DEFAULT_MAX_FILES );
 
 		$handler = ( new \Monolog\Handler\RotatingFileHandler(
-			filename: $container->get( 'message.logger.path' ),
+			filename: $path,
 			maxFiles: is_int( $maxFiles ) && 0 < $maxFiles ? $maxFiles : OWC_MY_SERVICES_LOGGER_DEFAULT_MAX_FILES,
 			level: \Monolog\Level::Debug
 		) )->setFormatter( new \Monolog\Formatter\JsonFormatter() );
