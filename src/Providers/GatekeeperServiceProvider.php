@@ -39,22 +39,25 @@ class GatekeeperServiceProvider extends ServiceProvider
 		add_action( 'save_post', ( new GatekeeperMetaboxController() )->save_metabox_data( ... ) );
 		add_action( 'template_redirect', ( new GatekeeperAccessController() )->handle_gatekeeper_restrictions( ... ) );
 		add_action( 'rest_api_init', $this->register_rest_protection( ... ) );
-		add_filter( 'the_posts', ( new GatekeeperAccessController() )->exclude_from_search_results( ... ), 10, 2 );
+		add_action( 'pre_get_posts', ( new GatekeeperAccessController() )->exclude_gated_posts_from_search( ... ) );
 	}
 
 	/**
-	 * Hide the content of gated pages in the REST API, for every post type with the gatekeeper metabox.
+	 * Hide gated pages in the REST API, for every post type with the gatekeeper metabox.
 	 *
 	 * @since NEXT
 	 */
 	public function register_rest_protection(): void
 	{
 		$controller = new GatekeeperAccessController();
-		$post_types = (array) apply_filters( 'owcms::gatekeeper/metabox_post_types', array( 'page' ) );
 
-		foreach ( $post_types as $post_type ) {
+		foreach ( $controller->gated_post_types() as $post_type ) {
 			add_filter( "rest_prepare_{$post_type}", $controller->protect_rest_response( ... ), 10, 2 );
+			add_filter( "rest_{$post_type}_query", $controller->exclude_gated_posts_from_rest_query( ... ) );
 		}
+
+		// The search endpoint (/wp/v2/search) queries all post types at once.
+		add_filter( 'rest_post_search_query', $controller->exclude_gated_posts_from_rest_query( ... ) );
 	}
 
 	public function enqueue_scripts(): void

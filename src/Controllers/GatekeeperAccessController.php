@@ -83,6 +83,9 @@ class GatekeeperAccessController
 			if ( isset( $data[ $field ] ) && is_array( $data[ $field ] ) ) {
 				$data[ $field ]['rendered']  = '';
 				$data[ $field ]['protected'] = true;
+
+				// A collection with context=edit only needs edit_posts, not permission to edit this post.
+				unset( $data[ $field ]['raw'] );
 			}
 		}
 
@@ -95,46 +98,147 @@ class GatekeeperAccessController
 	}
 
 	/**
-	 * Leave gated pages out of the front end search results, which show their excerpt.
+	 * Leave gated pages out of the front end search results, which show their excerpt. The
+	 * exclusion is part of the query, so the result count and the pagination stay correct.
+	 *
+	 * @since NEXT
+	 */
+	public function exclude_gated_posts_from_search( WP_Query $query ): void
+	{
+		if ( is_admin() || ! $query->is_main_query() || ! $query->is_search() ) {
+			return;
+		}
+
+		$query->set( 'meta_query', $this->with_gated_posts_excluded( $query->get( 'meta_query' ) ) );
+	}
+
+	/**
+	 * Leave gated pages out of REST queries. Hiding their content in the response is not
+	 * enough: with the search parameter a visitor could still test which words a page holds.
+	 * Users who may edit all gated posts keep them, so the block editor still finds them.
 	 *
 	 * @since NEXT
 	 *
-	 * @param WP_Post[] $posts
+	 * @param array<string, mixed> $args
 	 *
-	 * @return WP_Post[]
+	 * @return array<string, mixed>
 	 */
-	public function exclude_from_search_results( array $posts, WP_Query $query ): array
+	public function exclude_gated_posts_from_rest_query( array $args ): array
 	{
-		if ( is_admin() || ! $query->is_main_query() || ! $query->is_search() ) {
-			return $posts;
+		if ( $this->can_edit_all_gated_posts() ) {
+			return $args;
 		}
 
-		return array_values(
+		$args['meta_query'] = $this->with_gated_posts_excluded( $args['meta_query'] ?? array() );
+
+		return $args;
+	}
+
+	/**
+	 * The post types that can be gated.
+	 *
+	 * @since NEXT
+	 *
+	 * @return string[]
+	 */
+	public function gated_post_types(): array
+	{
+		return (array) apply_filters( 'owcms::gatekeeper/metabox_post_types', array( 'page' ) );
+	}
+
+	/**
+	 * Adds a condition to a meta query that excludes the posts whose session requirement the
+	 * current visitor does not meet. Posts without a requirement stay included.
+	 *
+	 * @since NEXT
+	 *
+	 * @param mixed $meta_query
+	 *
+	 * @return array<int|string, mixed>
+	 */
+	protected function with_gated_posts_excluded( $meta_query ): array
+	{
+		$denied_session_types = $this->denied_session_types();
+
+		if ( array() === $denied_session_types ) {
+			return is_array( $meta_query ) ? $meta_query : array();
+		}
+
+		$exclusion = array(
+			'relation' => 'OR',
+			array(
+				'key'     => 'owcms_protected_page_session_type',
+				'compare' => 'NOT EXISTS',
+			),
+			array(
+				'key'     => 'owcms_protected_page_session_type',
+				'value'   => $denied_session_types,
+				'compare' => 'NOT IN',
+			),
+		);
+
+		if ( ! is_array( $meta_query ) || array() === $meta_query ) {
+			return array( $exclusion );
+		}
+
+		return array(
+			'relation' => 'AND',
+			$meta_query,
+			$exclusion,
+		);
+	}
+
+	/**
+	 * The session requirements the current visitor does not meet.
+	 *
+	 * @since NEXT
+	 *
+	 * @return string[]
+	 */
+	protected function denied_session_types(): array
+	{
+		$has_digid       = '' !== DigiD::make()->bsn();
+		$has_eherkenning = '' !== eHerkenning::make()->kvk();
+
+		return array_keys(
 			array_filter(
-				$posts,
-				fn ( $post ) => ! $post instanceof WP_Post || $this->can_view( $post )
+				array(
+					'digid'       => ! $has_digid,
+					'eherkenning' => ! $has_eherkenning,
+					'both'        => ! $has_digid && ! $has_eherkenning,
+					'none'        => $has_digid || $has_eherkenning,
+				)
 			)
 		);
 	}
 
+	/**
+	 * @since NEXT
+	 */
+	protected function can_edit_all_gated_posts(): bool
+	{
+		foreach ( $this->gated_post_types() as $post_type ) {
+			$post_type_object = get_post_type_object( $post_type );
+
+			if ( null === $post_type_object || ! current_user_can( $post_type_object->cap->edit_others_posts ) ) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
 	protected function validate_post_type( WP_Post $post ): bool
 	{
-		$allowed_post_types = apply_filters( 'owcms::gatekeeper/metabox_post_types', array( 'page' ) );
-
-		return in_array( $post->post_type, $allowed_post_types, true );
+		return in_array( $post->post_type, $this->gated_post_types(), true );
 	}
 
 	protected function validate_required_session( WP_Post $post ): bool
 	{
 		$session_type = (string) ( get_post_meta( $post->ID, 'owcms_protected_page_session_type', true ) ?: '' );
 
-		return match ($session_type) {
-			'digid' => '' !== DigiD::make()->bsn(), // User has DigiD session.
-			'eherkenning' => '' !== eHerkenning::make()->kvk(), // User has eHerkenning session.
-			'both' => '' !== DigiD::make()->bsn() || '' !== eHerkenning::make()->kvk(), // User has either DigiD or eHerkenning session.
-			'none' => '' === DigiD::make()->bsn() && '' === eHerkenning::make()->kvk(), // User has neither DigiD nor eHerkenning session.
-			default => true, // No condition met means access is allowed.
-		};
+		// An unknown or empty session type means access is allowed.
+		return ! in_array( $session_type, $this->denied_session_types(), true );
 	}
 
 	protected function redirect_to_post( int $post_id ): void
