@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+-   Added: configurable log directory to keep log files outside the webroot
+-   Fixed: reject zaak identifications that could inject ZGW API query parameters
+-   Fixed: enforce download link rules and document ownership on zaak document downloads
+-   Fixed: serve zaak document downloads from memory without caching
+
 ## [v0.23.1] - 2026-12-04
 
 -   Fixed: admin-only settings reset on save by non-administrators
