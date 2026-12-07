@@ -109,13 +109,22 @@ class GatekeeperAccessController
 			return;
 		}
 
-		$query->set( 'meta_query', $this->with_gated_posts_excluded( $query->get( 'meta_query' ) ) );
+		$excluded = $this->exclude_post_ids(
+			array(
+				'post__in'     => (array) $query->get( 'post__in' ),
+				'post__not_in' => (array) $query->get( 'post__not_in' ),
+			),
+			$this->denied_gated_post_ids( false )
+		);
+
+		$query->set( 'post__in', $excluded['post__in'] );
+		$query->set( 'post__not_in', $excluded['post__not_in'] );
 	}
 
 	/**
 	 * Leave gated pages out of REST queries. Hiding their content in the response is not
 	 * enough: with the search parameter a visitor could still test which words a page holds.
-	 * Users who may edit all gated posts keep them, so the block editor still finds them.
+	 * Posts the user may edit stay included, so the block editor still finds them.
 	 *
 	 * @since NEXT
 	 *
@@ -125,13 +134,7 @@ class GatekeeperAccessController
 	 */
 	public function exclude_gated_posts_from_rest_query( array $args ): array
 	{
-		if ( $this->can_edit_all_gated_posts() ) {
-			return $args;
-		}
-
-		$args['meta_query'] = $this->with_gated_posts_excluded( $args['meta_query'] ?? array() );
-
-		return $args;
+		return $this->exclude_post_ids( $args, $this->denied_gated_post_ids( true ) );
 	}
 
 	/**
@@ -147,45 +150,84 @@ class GatekeeperAccessController
 	}
 
 	/**
-	 * Adds a condition to a meta query that excludes the posts whose session requirement the
-	 * current visitor does not meet. Posts without a requirement stay included.
+	 * Excludes post IDs from query arguments. WP_Query ignores post__not_in when post__in is
+	 * set, so in that case the IDs are removed from post__in instead.
 	 *
 	 * @since NEXT
 	 *
-	 * @param mixed $meta_query
+	 * @param array<string, mixed> $args
+	 * @param int[]                $post_ids
 	 *
-	 * @return array<int|string, mixed>
+	 * @return array<string, mixed>
 	 */
-	protected function with_gated_posts_excluded( $meta_query ): array
+	protected function exclude_post_ids( array $args, array $post_ids ): array
+	{
+		if ( array() === $post_ids ) {
+			return $args;
+		}
+
+		$post_in = array_filter( array_map( 'intval', (array) ( $args['post__in'] ?? array() ) ) );
+
+		if ( array() !== $post_in ) {
+			$remaining = array_values( array_diff( $post_in, $post_ids ) );
+
+			// An empty post__in means no restriction, so use an ID that does not exist.
+			$args['post__in'] = array() === $remaining ? array( 0 ) : $remaining;
+
+			return $args;
+		}
+
+		$args['post__not_in'] = array_values(
+			array_unique( array_merge( array_map( 'intval', (array) ( $args['post__not_in'] ?? array() ) ), $post_ids ) )
+		);
+
+		return $args;
+	}
+
+	/**
+	 * The IDs of the gated posts whose session requirement the current visitor does not meet.
+	 * Only posts of the gated post types count, so a post type that is no longer gated is
+	 * not affected by its old metadata. Gated posts are few, so this is a small query.
+	 *
+	 * @since NEXT
+	 *
+	 * @param bool $include_editable Whether to keep the posts the current user may edit.
+	 *
+	 * @return int[]
+	 */
+	protected function denied_gated_post_ids( bool $include_editable ): array
 	{
 		$denied_session_types = $this->denied_session_types();
 
 		if ( array() === $denied_session_types ) {
-			return is_array( $meta_query ) ? $meta_query : array();
+			return array();
 		}
 
-		$exclusion = array(
-			'relation' => 'OR',
+		$post_ids = get_posts(
 			array(
-				'key'     => 'owcms_protected_page_session_type',
-				'compare' => 'NOT EXISTS',
-			),
-			array(
-				'key'     => 'owcms_protected_page_session_type',
-				'value'   => $denied_session_types,
-				'compare' => 'NOT IN',
-			),
+				'post_type'        => $this->gated_post_types(),
+				'post_status'      => 'any',
+				'fields'           => 'ids',
+				'nopaging'         => true,
+				'no_found_rows'    => true,
+				'suppress_filters' => true,
+				'meta_query'       => array(
+					array(
+						'key'     => 'owcms_protected_page_session_type',
+						'value'   => $denied_session_types,
+						'compare' => 'IN',
+					),
+				),
+			)
 		);
 
-		if ( ! is_array( $meta_query ) || array() === $meta_query ) {
-			return array( $exclusion );
+		$post_ids = array_map( 'intval', $post_ids );
+
+		if ( $include_editable ) {
+			$post_ids = array_filter( $post_ids, fn ( int $post_id ) => ! current_user_can( 'edit_post', $post_id ) );
 		}
 
-		return array(
-			'relation' => 'AND',
-			$meta_query,
-			$exclusion,
-		);
+		return array_values( $post_ids );
 	}
 
 	/**
@@ -210,22 +252,6 @@ class GatekeeperAccessController
 				)
 			)
 		);
-	}
-
-	/**
-	 * @since NEXT
-	 */
-	protected function can_edit_all_gated_posts(): bool
-	{
-		foreach ( $this->gated_post_types() as $post_type ) {
-			$post_type_object = get_post_type_object( $post_type );
-
-			if ( null === $post_type_object || ! current_user_can( $post_type_object->cap->edit_others_posts ) ) {
-				return false;
-			}
-		}
-
-		return true;
 	}
 
 	protected function validate_post_type( WP_Post $post ): bool
