@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use DI\Container;
-use Exception;
 use OWC\My_Services\Settings\InformatieobjecttypeCatalog;
 use OWC\My_Services\Settings\OptionsPageRegistrar;
 use OWC\My_Services\Settings\Settings;
@@ -190,7 +189,7 @@ return array(
 				/** This action is documented in src/Services/LoggerService.php */
 				do_action(
 					'owcms::exception/intercept',
-					new Exception( sprintf( 'Log directory "%s" does not exist or is not writable, file logging is disabled.', is_string( $directory ) ? $directory : gettype( $directory ) ), 300 ),
+					new \Exception( sprintf( 'Log directory "%s" does not exist or is not writable, file logging is disabled.', is_string( $directory ) ? $directory : gettype( $directory ) ), 300 ),
 					'warning'
 				);
 			}
