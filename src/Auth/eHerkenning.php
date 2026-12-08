@@ -33,23 +33,46 @@ class eHerkenning
 
 	public function kvk(): string
 	{
-		$userData = $this->getUserData();
+		$user_data = $this->getUserData();
 
-		return ! is_null( $userData ) ? $userData->getKvk() : '';
+		return ! is_null( $user_data ) ? $user_data->getKvk() : '';
 	}
 
+	/**
+	 * @since 0.4.0
+	 * @since NEXT Returns an empty string when the identity provider does not supply it.
+	 */
 	public function vestigingsNummer(): string
 	{
-		$userData = $this->getUserData();
-
-		return ! is_null( $userData ) ? $userData->getVestigingsNummer() : '';
+		return $this->get_optional_value( 'getVestigingsNummer' );
 	}
 
+	/**
+	 * @since 0.4.0
+	 * @since NEXT Returns an empty string when the identity provider does not supply it.
+	 */
 	public function rsin(): string
 	{
-		$userData = $this->getUserData();
+		return $this->get_optional_value( 'getRsin' );
+	}
 
-		return ! is_null( $userData ) ? $userData->getRsin() : '';
+	/**
+	 * Not every identity provider supplies the "vestigingsNummer" and RSIN, as they are not part of
+	 * the eHerkenningUserDataInterface (e.g. the eHerkenning SAML plugin only supplies the KVK).
+	 *
+	 * @since NEXT
+	 */
+	private function get_optional_value( string $method ): string
+	{
+		$user_data = $this->getUserData();
+
+		if ( is_null( $user_data ) || ! method_exists( $user_data, $method ) ) {
+			return '';
+		}
+
+		$value = $user_data->$method();
+
+		return is_string( $value ) ? $value : '';
 	}
 
 	private function getUserData(): mixed
@@ -62,12 +85,12 @@ class eHerkenning
 			return null;
 		}
 
-		$userData = \OWC\IdpUserData\eHerkenningSession::getUserData();
+		$user_data = \OWC\IdpUserData\eHerkenningSession::getUserData();
 
-		if ( ! $userData instanceof \OWC\IdpUserData\eHerkenningUserDataInterface ) {
+		if ( ! $user_data instanceof \OWC\IdpUserData\eHerkenningUserDataInterface ) {
 			return null;
 		}
 
-		return $userData;
+		return $user_data;
 	}
 }
