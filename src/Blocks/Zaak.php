@@ -119,7 +119,7 @@ class Zaak extends Block
 			// don't guarantee it's the same role that is both the betrokkene and the initiator.
 			// Verify that in code instead, now that the rollen are available on the zaak.
 			// When multiple clients are configured, the zaak is tagged with the supplier it was found under.
-			if ($zaak instanceof ZaakEntity && ! $this->zaak_has_authenticated_initiator( $zaak, (string) $zaak->getValue( 'supplier', $this->single_client_supplier_name ), $this->bsn, $this->vestigings_nummer, $this->rsin )) {
+			if ($zaak instanceof ZaakEntity && ! $this->zaak_has_authenticated_initiator( $zaak, (string) $zaak->getValue( 'supplier', $this->single_client_supplier_name ), $this->bsn, $this->kvk, $this->vestigings_nummer, $this->rsin )) {
 				$zaak = null;
 			}
 		} catch (Exception $e) {

@@ -466,7 +466,7 @@ abstract class Block
 		return array_values(
 			array_filter(
 				$zaken,
-				fn ( Zaak $zaak ) => $this->zaak_has_authenticated_initiator( $zaak, $supplier_name, $this->bsn, $this->vestigings_nummer, $this->rsin )
+				fn ( Zaak $zaak ) => $this->zaak_has_authenticated_initiator( $zaak, $supplier_name, $this->bsn, $this->kvk, $this->vestigings_nummer, $this->rsin )
 			)
 		);
 	}
