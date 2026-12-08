@@ -93,9 +93,14 @@ trait AuthenticationFilter
 	 * that check in code instead, using the same identification precedence as add_kvk_filter,
 	 * against roles already available on the zaak (see EXPAND_WITH_ROLLEN).
 	 *
+	 * A 'vestigingsNummer' is only unique in combination with the KVK number it belongs to, and the
+	 * value in a role may have been supplied by whoever created the zaak, so a 'vestiging' role
+	 * must match both the KVK number and the 'vestigingsNummer' of the session.
+	 *
 	 * @since 0.19.0
+	 * @since NEXT A 'vestiging' role must also match the KVK number of the session.
 	 */
-	protected function zaak_has_authenticated_initiator( Zaak $zaak, string $supplier_name, string $bsn, string $vestigings_nummer, string $rsin ): bool
+	protected function zaak_has_authenticated_initiator( Zaak $zaak, string $supplier_name, string $bsn, string $kvk, string $vestigings_nummer, string $rsin ): bool
 	{
 		if ( ! $this->should_verify_initiator_role( $supplier_name )) {
 			return true;
@@ -110,27 +115,48 @@ trait AuthenticationFilter
 		}
 
 		if ('' !== $vestigings_nummer) {
-			return $this->zaak_has_initiator_role( $zaak, SubjectType::VESTIGING, 'vestigingsNummer', $vestigings_nummer );
+			return '' !== $kvk && $this->zaak_has_initiator_role(
+				$zaak,
+				SubjectType::VESTIGING,
+				array(
+					'kvkNummer'        => $kvk,
+					'vestigingsNummer' => $vestigings_nummer,
+				)
+			);
 		}
 
 		if ('' !== $rsin) {
-			return $this->zaak_has_initiator_role( $zaak, SubjectType::NIET_NATUURLIJK_PERSOON, 'innNnpId', $rsin );
+			return $this->zaak_has_initiator_role( $zaak, SubjectType::NIET_NATUURLIJK_PERSOON, array( 'innNnpId' => $rsin ) );
 		}
 
 		return false;
 	}
 
 	/**
+	 * Whether the zaak has an initiator role of the given type whose 'betrokkeneIdentificatie'
+	 * contains all given values, keyed by property.
+	 *
 	 * @since 0.15.0
+	 * @since NEXT Matches multiple identification values.
 	 */
-	private function zaak_has_initiator_role( Zaak $zaak, SubjectType $betrokkene_type, string $identificatie_key, string $identificatie_value ): bool
+	private function zaak_has_initiator_role( Zaak $zaak, SubjectType $betrokkene_type, array $identificatie ): bool
 	{
 		return $zaak->rollen->filter(
-			function ( Rol $rol ) use ( $betrokkene_type, $identificatie_key, $identificatie_value ) {
+			function ( Rol $rol ) use ( $betrokkene_type, $identificatie ) {
 				// ZGW entity property names below follow the ZGW API spec, not our naming convention.
-				return $rol->isInitiator()
-					&& $rol->betrokkeneType?->is( $betrokkene_type ) // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
-					&& ( ( (array) $rol->betrokkeneIdentificatie )[ $identificatie_key ] ?? null ) === $identificatie_value; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+				if ( ! $rol->isInitiator() || ! $rol->betrokkeneType?->is( $betrokkene_type )) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+					return false;
+				}
+
+				$betrokkene_identificatie = (array) $rol->betrokkeneIdentificatie; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+
+				foreach ($identificatie as $key => $value) {
+					if (( $betrokkene_identificatie[ $key ] ?? null ) !== $value) {
+						return false;
+					}
+				}
+
+				return true;
 			}
 		)->isNotEmpty();
 	}
