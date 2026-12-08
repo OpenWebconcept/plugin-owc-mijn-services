@@ -35,6 +35,7 @@ use OWC\ZGW\Entities\Zaakinformatieobject;
 use OWC\ZGW\Support\Collection;
 use OWC\ZGW\Support\ZaakIdEncoderDecoder;
 use OWC\My_Services\Services\LoggerService;
+use Throwable;
 
 use function OWC\ZGW\apiClientManager;
 
@@ -89,7 +90,7 @@ class InformatieObjectDownloadService
 			if ('' === $this->bsn && '' === $this->kvk) {
 				throw new Exception( 'No BSN or KVK found while attempting to download file.' );
 			}
-		} catch (Exception $e) {
+		} catch (Throwable $e) {
 			LoggerService::log_exception( $e, array( 'context' => 'Error retrieving authentication details for file download.' ) );
 
 			return null;
