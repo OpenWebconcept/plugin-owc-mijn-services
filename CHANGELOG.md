@@ -1,11 +1,14 @@
 # Changelog
 
-## [Unreleased]
+## [v0.24.0] - 2026-12-10
 
 -   Added: configurable log directory to keep log files outside the webroot
 -   Fixed: reject zaak identifications that could inject ZGW API query parameters
 -   Fixed: enforce download link rules and document ownership on zaak document downloads
 -   Fixed: serve zaak document downloads from memory without caching
+-   Fixed: match a vestiging initiator on both KVK number and vestigingsNummer
+-   Fixed: empty vestigingsNummer and RSIN when the identity provider does not supply them
+-   Fixed: match initiator identification keys case-insensitively
 
 ## [v0.23.1] - 2026-12-04
 
