@@ -148,10 +148,11 @@ trait AuthenticationFilter
 					return false;
 				}
 
-				$betrokkene_identificatie = (array) $rol->betrokkeneIdentificatie; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+				// Keys are compared case-insensitively, as some zaaksystemen deviate from the spec (e.g. 'kvknummer' instead of 'kvkNummer').
+				$betrokkene_identificatie = array_change_key_case( (array) $rol->betrokkeneIdentificatie, CASE_LOWER ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
 
 				foreach ($identificatie as $key => $value) {
-					if (( $betrokkene_identificatie[ $key ] ?? null ) !== $value) {
+					if (( $betrokkene_identificatie[ strtolower( $key ) ] ?? null ) !== $value) {
 						return false;
 					}
 				}
