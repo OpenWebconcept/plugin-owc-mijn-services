@@ -48,7 +48,7 @@ class BlockServiceProvider extends ServiceProvider
 	/**
 	 * Characters allowed in the (encoded) zaak and download identifications, matching the rewrite rules.
 	 *
-	 * @since NEXT
+	 * @since 0.24.0
 	 */
 	private const IDENTIFICATION_PATTERN = '/^[a-zA-Z0-9.-]+$/';
 
@@ -74,7 +74,7 @@ class BlockServiceProvider extends ServiceProvider
 	 * containing e.g. '&' or '=' could otherwise add or override query parameters of those requests,
 	 * such as the BSN filter.
 	 *
-	 * @since NEXT
+	 * @since 0.24.0
 	 */
 	public static function is_valid_identification( string $identification ): bool
 	{

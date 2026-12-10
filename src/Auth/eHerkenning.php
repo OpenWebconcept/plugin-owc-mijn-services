@@ -40,7 +40,7 @@ class eHerkenning
 
 	/**
 	 * @since 0.4.0
-	 * @since NEXT Returns an empty string when the identity provider does not supply it.
+	 * @since 0.24.0 Returns an empty string when the identity provider does not supply it.
 	 */
 	public function vestigingsNummer(): string
 	{
@@ -49,7 +49,7 @@ class eHerkenning
 
 	/**
 	 * @since 0.4.0
-	 * @since NEXT Returns an empty string when the identity provider does not supply it.
+	 * @since 0.24.0 Returns an empty string when the identity provider does not supply it.
 	 */
 	public function rsin(): string
 	{
@@ -60,7 +60,7 @@ class eHerkenning
 	 * Not every identity provider supplies the "vestigingsNummer" and RSIN, as they are not part of
 	 * the eHerkenningUserDataInterface (e.g. the eHerkenning SAML plugin only supplies the KVK).
 	 *
-	 * @since NEXT
+	 * @since 0.24.0
 	 */
 	private function get_optional_value( string $method ): string
 	{

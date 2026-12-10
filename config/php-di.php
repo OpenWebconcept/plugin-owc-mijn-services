@@ -178,7 +178,7 @@ return array(
 	 * is installed in a subdirectory (e.g. Bedrock), so allow overriding it.
 	 * Resolves to null when the directory is invalid, in which case file logging is skipped.
 	 *
-	 * @since NEXT
+	 * @since 0.24.0
 	 */
 	'message.logger.directory'               => function ( Container $container ) {
 		$directory = defined( 'OWC_MY_SERVICES_LOG_DIR' ) ? OWC_MY_SERVICES_LOG_DIR : dirname( ABSPATH );

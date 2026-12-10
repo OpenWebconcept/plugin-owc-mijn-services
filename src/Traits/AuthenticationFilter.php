@@ -98,7 +98,7 @@ trait AuthenticationFilter
 	 * must match both the KVK number and the 'vestigingsNummer' of the session.
 	 *
 	 * @since 0.19.0
-	 * @since NEXT A 'vestiging' role must also match the KVK number of the session.
+	 * @since 0.24.0 A 'vestiging' role must also match the KVK number of the session.
 	 */
 	protected function zaak_has_authenticated_initiator( Zaak $zaak, string $supplier_name, string $bsn, string $kvk, string $vestigings_nummer, string $rsin ): bool
 	{
@@ -137,7 +137,7 @@ trait AuthenticationFilter
 	 * contains all given values, keyed by property.
 	 *
 	 * @since 0.15.0
-	 * @since NEXT Matches multiple identification values.
+	 * @since 0.24.0 Matches multiple identification values.
 	 */
 	private function zaak_has_initiator_role( Zaak $zaak, SubjectType $betrokkene_type, array $identificatie ): bool
 	{

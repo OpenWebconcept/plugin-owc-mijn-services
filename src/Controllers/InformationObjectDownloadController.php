@@ -46,7 +46,7 @@ class InformationObjectDownloadController
 	 * Sends the document straight from memory, so citizens' documents are never written to disk.
 	 * The response contains personal data, so it must not be stored by browsers or shared caches.
 	 *
-	 * @since NEXT Serves the document from memory and prevents caching.
+	 * @since 0.24.0 Serves the document from memory and prevents caching.
 	 */
 	protected function initiate_file_download( string $name, string $content ): void
 	{
