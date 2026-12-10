@@ -59,7 +59,7 @@ class InformatieObjectDownloadService
 	 * Validates the download request and returns the requested document, or null when it may not
 	 * be downloaded. The document is kept in memory and never written to disk.
 	 *
-	 * @since NEXT Returns the document instead of the path of a file written to disk.
+	 * @since 0.24.0 Returns the document instead of the path of a file written to disk.
 	 *
 	 * @return array{name: string, content: string}|null
 	 */
@@ -231,7 +231,7 @@ class InformatieObjectDownloadService
 	 * documents and documents without a final status. Without this check those documents could still
 	 * be downloaded by requesting the download URL directly.
 	 *
-	 * @since NEXT
+	 * @since 0.24.0
 	 */
 	private function information_object_is_downloadable( Zaakinformatieobject $zaakinformatie_object, string $download_identification, string $identification ): bool
 	{

@@ -83,7 +83,7 @@ trait Supplier
 	 * setting, since suppliers on older versions may reject unknown query parameters. Disabled by
 	 * default.
 	 *
-	 * @since NEXT
+	 * @since 0.24.0
 	 */
 	public function supports_einddatum_filtering( string $supplier_name ): bool
 	{

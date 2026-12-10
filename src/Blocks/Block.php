@@ -72,7 +72,7 @@ abstract class Block
 	 * Optional client side filter applied to the fetched zaken, e.g. to only keep current zaken.
 	 * When set, subsequent result pages are fetched until enough zaken match, see $required_zaken.
 	 *
-	 * @since NEXT
+	 * @since 0.24.0
 	 * @var (Closure(Zaak): bool)|null
 	 */
 	protected ?Closure $zaak_predicate = null;
@@ -82,7 +82,7 @@ abstract class Block
 	 * fetched. Since the API returns the zaken in the requested order, the first matches are the
 	 * ones that would be shown. 0 means all result pages are fetched.
 	 *
-	 * @since NEXT
+	 * @since 0.24.0
 	 * @var int
 	 */
 	protected int $required_zaken = 0;
@@ -92,7 +92,7 @@ abstract class Block
 	 * this is passed as the 'einddatum__isnull' query filter, so completed zaken are already
 	 * excluded by the API. The $zaak_predicate remains in place as a safety net.
 	 *
-	 * @since NEXT
+	 * @since 0.24.0
 	 * @var bool
 	 */
 	protected bool $only_current_zaken = false;
@@ -400,7 +400,7 @@ abstract class Block
 	/**
 	 * Applies the client side filters to a page of fetched zaken.
 	 *
-	 * @since NEXT
+	 * @since 0.24.0
 	 *
 	 * @param Zaak[]                           $zaken
 	 * @param string                           $supplier_name
