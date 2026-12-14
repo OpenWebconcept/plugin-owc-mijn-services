@@ -23,6 +23,7 @@ use DI\ContainerBuilder;
 use OWC\My_Services\Macros\ZgwApiMacros;
 use OWC\My_Services\Providers\BladeServiceProvider;
 use OWC\My_Services\Providers\BlockServiceProvider;
+use OWC\My_Services\Providers\ErlingServiceProvider;
 use OWC\My_Services\Providers\GatekeeperServiceProvider;
 use OWC\My_Services\Providers\SettingsServiceProvider;
 use OWC\My_Services\Providers\WPCronServiceProvider;
@@ -68,6 +69,7 @@ final class Bootstrap
 			SettingsServiceProvider::class,
 			BladeServiceProvider::class,
 			BlockServiceProvider::class,
+			ErlingServiceProvider::class,
 			GatekeeperServiceProvider::class,
 			WPCronServiceProvider::class,
 		);

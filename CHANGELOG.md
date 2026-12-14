@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+-   Change: render the description lists of a zaak on the server with Erling instead of in the browser
+-   Chore: register the plugin's `parts` directory with Erling and leave it out of the coding standards check
+
 ## [v0.24.0] - 2026-12-10
 
 -   Added: configurable log directory to keep log files outside the webroot
