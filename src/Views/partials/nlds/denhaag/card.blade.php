@@ -8,17 +8,17 @@
 	    exit();
 	}
 
-	$appearance ??= '';
+	use AchttienVijftien\Erling\Component;
+
 	$title = ($title ?? '') ?: __('Zaakomschrijving ontbreekt', 'owc-mijn-services');
 	$subTitle ??= '';
-	$href ??= '';
 	$context ??= '';
-	$datetime ??= '';
-@endphp
+	$href ??= '';
 
-@if ($zaak)
-	<div class="js-nlds-denhaag-case-card-component" data-appearance="{{ $appearance }}" data-title="{{ $title }}"
-		data-sub-title="{{ $subTitle }}" data-context="{{ $context }}" data-href="{{ $href }}"
-		@if ($datetime) data-datetime="{{ $datetime }}" @endif>
-	</div>
-@endif
+	Component::render('@gemeente-denhaag/card/CaseCard', [
+		'title' => fn() => $title,
+		'subTitle' => fn() => $subTitle,
+		'context' => fn() => $context,
+		'href' => fn() => esc_url_raw($href),
+	]);
+@endphp
