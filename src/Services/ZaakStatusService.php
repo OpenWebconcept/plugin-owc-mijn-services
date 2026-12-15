@@ -38,14 +38,19 @@ class ZaakStatusService
 	 * Builds the list of status steps for the given 'Zaak'.
 	 *
 	 * Every passed status is shown, including duplicates, sorted by date/time. When the
-	 * last status is not the final status type, the final status type is appended as an
-	 * open (not yet reached) step. When there are no statuses yet, the first status type
-	 * is shown instead, also as an open step.
+	 * last status is not the final status type, the statustypen of the zaaktype that still
+	 * have to come are appended as open (not yet reached) steps, up to and including the
+	 * final status type. When there are no statuses yet, every statustype is shown as an
+	 * open step.
 	 *
-	 * When $filter_by_informeren is enabled, reached statuses whose statustype has
-	 * 'informeren' explicitly set to false are hidden. The final status and the open step
-	 * are always shown, since they anchor the overview: without them a citizen can't see
-	 * where the process is heading or that it has been completed.
+	 * Statustypen that were skipped (never reached, but with a lower volgnummer than the
+	 * last reached status) are shown as open steps as well, inserted at their position in
+	 * the volgnummer order: right before the first shown status with a higher volgnummer.
+	 *
+	 * When $filter_by_informeren is enabled, statuses, skipped and upcoming statustypen whose
+	 * statustype has 'informeren' explicitly set to false are hidden. The final status is
+	 * always shown, since it anchors the overview: without it a citizen can't see where the
+	 * process is heading or that it has been completed.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
@@ -57,27 +62,38 @@ class ZaakStatusService
 		$reached_statussen  = self::get_sorted_reached_statussen( $zaak, $statustypen_by_url );
 		$statussen          = $filter_by_informeren ? self::filter_by_informeren( $reached_statussen, $statustypen_by_url ) : $reached_statussen;
 
+		$skipped_statustypen = $hide_status_steps_without_date
+			? array()
+			: self::get_skipped_statustypen( $reached_statussen, $statustypen_by_url, $volgnummers_by_url, $statustypen, $filter_by_informeren );
+
 		$steps = array();
 
 		foreach ($statussen->all() as $index => $status) {
 			$statustype_url = $status->getAttributeValue( 'statustype' );
-			$volgnummer     = $hide_volgnummers ? null : ( $volgnummers_by_url[ $statustype_url ] ?? null );
-			$steps[]        = self::build_checked_step( $index, $status, $statustypen_by_url[ $statustype_url ], $volgnummer );
+			$position       = $volgnummers_by_url[ $statustype_url ] ?? 0;
+
+			while ($skipped_statustypen && $volgnummers_by_url[ $skipped_statustypen[0]->url ] < $position) {
+				$skipped_statustype = array_shift( $skipped_statustypen );
+				$steps[]            = self::build_open_step( 'step-skipped-' . $volgnummers_by_url[ $skipped_statustype->url ], $skipped_statustype );
+			}
+
+			$volgnummer = $hide_volgnummers ? null : $volgnummers_by_url[ $statustype_url ] ?? null;
+			$steps[]    = self::build_checked_step( $index, $status, $statustypen_by_url[ $statustype_url ], $volgnummer );
 		}
 
 		if ($hide_status_steps_without_date) {
 			return $steps;
 		}
 
-		$open_step = $reached_statussen->isEmpty()
-			? self::build_first_statustype_step( $statustypen )
-			: self::build_end_statustype_step( $reached_statussen, $statustypen_by_url, $statustypen );
-
-		if (null !== $open_step) {
-			$steps[] = $open_step;
+		// Skipped statustypen whose following status is hidden by the informeren filter.
+		foreach ($skipped_statustypen as $skipped_statustype) {
+			$steps[] = self::build_open_step( 'step-skipped-' . $volgnummers_by_url[ $skipped_statustype->url ], $skipped_statustype );
 		}
 
-		return $steps;
+		return array_merge(
+			$steps,
+			self::build_upcoming_steps( $reached_statussen, $statustypen_by_url, $volgnummers_by_url, $statustypen, $filter_by_informeren )
+		);
 	}
 
 	/**
@@ -187,53 +203,101 @@ class ZaakStatusService
 	}
 
 	/**
-	 * Shows the first statustype as an open step, used when there are no statuses yet.
+	 * Returns the statustypen that were skipped: never reached by any status, but with a
+	 * lower volgnummer than the last reached status. Sorted by volgnummer.
+	 *
+	 * When $filter_by_informeren is enabled, statustypen with 'informeren' explicitly set
+	 * to false are left out.
+	 *
+	 * @param array<string, Statustype> $statustypen_by_url
+	 * @param array<string, int>        $volgnummers_by_url
+	 *
+	 * @return Statustype[]
 	 */
-	private static function build_first_statustype_step( ?Collection $statustypen ): ?array
+	private static function get_skipped_statustypen( Collection $statussen, array $statustypen_by_url, array $volgnummers_by_url, ?Collection $statustypen, bool $filter_by_informeren ): array
 	{
-		if ( ! $statustypen) {
-			return null;
+		$last_status = $statussen->last();
+
+		if ( ! $statustypen || ! $last_status) {
+			return array();
 		}
 
-		$first_statustype = $statustypen->sortByAttribute( 'volgnummer' )->first();
+		$last_reached_position = $volgnummers_by_url[ $last_status->getAttributeValue( 'statustype' ) ] ?? 0;
+		$reached_urls          = array();
 
-		if ( ! $first_statustype) {
-			return null;
+		foreach ($statussen->all() as $status) {
+			$reached_urls[ $status->getAttributeValue( 'statustype' ) ] = true;
 		}
 
-		return self::build_open_step( 'step-first', $first_statustype );
+		$skipped = array();
+
+		foreach ($statustypen->sortByAttribute( 'volgnummer' )->all() as $statustype) {
+			if (isset( $reached_urls[ $statustype->url ] ) || ( $volgnummers_by_url[ $statustype->url ] ?? 0 ) >= $last_reached_position) {
+				continue;
+			}
+
+			if ($filter_by_informeren && self::is_hidden_by_informeren( $statustype )) {
+				continue;
+			}
+
+			$skipped[] = $statustype;
+		}
+
+		return $skipped;
 	}
 
 	/**
-	 * Shows the final statustype as an open step, used when the last reached status is
-	 * not the final status yet.
+	 * Builds open (not yet reached) steps for every statustype that still has to come,
+	 * based on the zaaktype: all statustypen after the last reached status, sorted by
+	 * 'volgnummer' and up to and including the final statustype. When there are no
+	 * statuses yet, every statustype is shown as an open step.
+	 *
+	 * After a step back the last reached status determines the position, so statustypen
+	 * that were reached before but come after that status are shown as open again.
+	 *
+	 * When $filter_by_informeren is enabled, upcoming statustypen with 'informeren'
+	 * explicitly set to false are hidden as well, except for the final statustype.
 	 *
 	 * @param array<string, Statustype> $statustypen_by_url
+	 * @param array<string, int>        $volgnummers_by_url
+	 *
+	 * @return array<int, array<string, mixed>>
 	 */
-	private static function build_end_statustype_step( Collection $statussen, array $statustypen_by_url, ?Collection $statustypen ): ?array
+	private static function build_upcoming_steps( Collection $statussen, array $statustypen_by_url, array $volgnummers_by_url, ?Collection $statustypen, bool $filter_by_informeren ): array
 	{
 		if ( ! $statustypen) {
-			return null;
+			return array();
 		}
 
-		$end_status              = $statussen->last();
-		$last_reached_statustype = $end_status ? ( $statustypen_by_url[ $end_status->getAttributeValue( 'statustype' ) ] ?? null ) : null;
+		$last_status             = $statussen->last();
+		$last_reached_statustype = $last_status ? ( $statustypen_by_url[ $last_status->getAttributeValue( 'statustype' ) ] ?? null ) : null;
 
 		if ($last_reached_statustype && (bool) $last_reached_statustype->getValue( 'isEindstatus', false )) {
-			return null;
+			return array();
 		}
 
-		$end_statustype = $statustypen->first(
-			function ( $key, Statustype $statustype ) {
-				return (bool) $statustype->getValue( 'isEindstatus', false ) ? $statustype : null;
+		$last_reached_position = $last_reached_statustype ? ( $volgnummers_by_url[ $last_reached_statustype->url ] ?? 0 ) : 0;
+		$steps                 = array();
+
+		foreach ($statustypen->sortByAttribute( 'volgnummer' )->all() as $statustype) {
+			if (( $volgnummers_by_url[ $statustype->url ] ?? 0 ) <= $last_reached_position) {
+				continue;
 			}
-		);
 
-		if ( ! $end_statustype) {
-			return null;
+			$is_eindstatus = (bool) $statustype->getValue( 'isEindstatus', false );
+
+			if ( ! $is_eindstatus && $filter_by_informeren && self::is_hidden_by_informeren( $statustype )) {
+				continue;
+			}
+
+			$steps[] = self::build_open_step( 'step-upcoming-' . $volgnummers_by_url[ $statustype->url ], $statustype );
+
+			if ($is_eindstatus) {
+				break;
+			}
 		}
 
-		return self::build_open_step( 'step-end', $end_statustype );
+		return $steps;
 	}
 
 	private static function build_open_step( string $id, Statustype $statustype ): array
