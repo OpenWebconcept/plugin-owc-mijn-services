@@ -4,6 +4,7 @@
 
 -   Change: render the description lists of a zaak on the server with Erling instead of in the browser
 -   Change: render the case cards of the zaken overview on the server with Erling instead of in the browser, and the card group around them by hand with its stylesheet from Erling
+-   Change: render the status steps of a zaak on the server with Erling instead of in the browser
 -   Chore: register the plugin's `parts` directory with Erling and leave it out of the coding standards check
 
 ## [v0.24.0] - 2026-12-10

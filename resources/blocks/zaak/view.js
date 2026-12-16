@@ -2,11 +2,9 @@ import { createRoot } from '@wordpress/element';
 import { datasetToProps } from './../../js/utils/dataset-to-props';
 
 import { File } from './components/File';
-import { Status } from './components/Status';
 
 const components = {
 	'.js-nlds-denhaag-file-component': File,
-	'.js-nlds-denhaag-status-component': Status,
 };
 
 document.addEventListener( 'DOMContentLoaded', () => {
