@@ -1,29 +1,77 @@
-import { createRoot } from '@wordpress/element';
-import { Tabs } from './components/Tabs';
+/**
+ * Switches between the tabs of the overview, whose markup the server renders from the NL Design System tab components.
+ */
+const SELECTED_TAB = 'denhaag-tabs__tab--selected';
+const ACTIVE_PANEL = 'denhaag-tabs__tab-panel--active';
 
-const EmptyMessage = ( { message } ) => (
-	<p className="nl-paragraph owc-zaken-empty">{ message }</p>
-);
+const initTabs = ( container ) => {
+	const tabs = [ ...container.querySelectorAll( '[role="tab"]' ) ];
 
-const renderTabPanel = ( tab ) => {
-	if ( tab.html ) {
-		return <div dangerouslySetInnerHTML={ { __html: tab.html } } />;
+	if ( ! tabs.length ) {
+		return;
 	}
 
-	return <EmptyMessage message={ tab.emptyMessage } />;
+	const indicator = container.querySelector( '.denhaag-tabs__tab-indicator' );
+
+	const select = ( selected ) => {
+		tabs.forEach( ( tab ) => {
+			const isSelected = tab === selected;
+			const panel = document.getElementById(
+				tab.getAttribute( 'aria-controls' )
+			);
+
+			tab.classList.toggle( SELECTED_TAB, isSelected );
+			tab.setAttribute( 'aria-selected', isSelected );
+			tab.tabIndex = isSelected ? 0 : -1;
+			panel.classList.toggle( ACTIVE_PANEL, isSelected );
+			panel.hidden = ! isSelected;
+		} );
+
+		// The indicator is the line under the selected tab, which these two properties place.
+		indicator.style.setProperty(
+			'--_denhaag-tabs-tab-indicator-inset-inline-start',
+			`${ selected.offsetLeft }px`
+		);
+		indicator.style.setProperty(
+			'--_denhaag-tabs-tab-indicator-size',
+			`${ selected.offsetWidth }px`
+		);
+	};
+
+	tabs.forEach( ( tab ) =>
+		tab.addEventListener( 'click', () => {
+			select( tab );
+			tab.focus();
+		} )
+	);
+
+	// The arrow keys move the focus along the tabs, and Enter selects the focused one.
+	container
+		.querySelector( '[role="tablist"]' )
+		.addEventListener( 'keydown', ( event ) => {
+			const focused = tabs.indexOf(
+				container.ownerDocument.activeElement
+			);
+
+			if ( event.key === 'ArrowRight' || event.key === 'ArrowLeft' ) {
+				const step = event.key === 'ArrowRight' ? 1 : -1;
+
+				event.preventDefault();
+				tabs.at( ( focused + step ) % tabs.length ).focus();
+			} else if ( event.key === 'Enter' && focused !== -1 ) {
+				select( tabs[ focused ] );
+			}
+		} );
+
+	select(
+		tabs.find(
+			( tab ) => tab.getAttribute( 'aria-selected' ) === 'true'
+		) ?? tabs[ 0 ]
+	);
 };
 
 document.addEventListener( 'DOMContentLoaded', () => {
-	const mounts = document.querySelectorAll(
-		'.js-nlds-denhaag-tab-component'
-	);
-
-	mounts.forEach( ( el ) => {
-		const tabData = JSON.parse( el.dataset.tabs ).map( ( tab ) => ( {
-			label: tab.label,
-			panelContent: renderTabPanel( tab ),
-		} ) );
-
-		createRoot( el ).render( <Tabs tabData={ tabData } /> );
-	} );
+	document
+		.querySelectorAll( '.js-nlds-denhaag-tab-component' )
+		.forEach( initTabs );
 } );

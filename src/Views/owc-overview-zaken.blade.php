@@ -11,7 +11,7 @@
 	$show_tabs = $show_tabs ?? true;
 	$all_zaken = $all_zaken ?? [];
 
-	// The cards are rendered here, and the tabs script puts that HTML in its panels.
+	// The cards are rendered here, and the tabs partial puts that HTML in its panels.
 	$card_group = fn(array $cards) => $cards ? $this->runChild('partials.nlds.denhaag.card-group', ['cards' => $cards]) : '';
 
 	$tabs = [
@@ -29,7 +29,7 @@
 @endphp
 
 @if ($show_tabs)
-	<div class="js-nlds-denhaag-tab-component" data-tabs='@json($tabs)'></div>
+	@include('partials.nlds.denhaag.tabs', ['tabs' => $tabs])
 @else
 	@include('partials.nlds.denhaag.card-group', ['cards' => $all_zaken])
 @endif
