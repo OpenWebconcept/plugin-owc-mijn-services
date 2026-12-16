@@ -8,6 +8,8 @@
         exit();
     }
 
+    use AchttienVijftien\Erling\Component;
+
     /**
      * @var string $extension
      * @var string $href
@@ -23,6 +25,9 @@
      * Note: this component is only meant to temporarily replace the NL Design component until the outstanding issues
      * have been fixed.
      */
+
+    // The markup below is written by hand, so the stylesheet of the NL Design component is asked for separately.
+    Component::style('@gemeente-denhaag/file');
 @endphp
 
 @if ($href)
