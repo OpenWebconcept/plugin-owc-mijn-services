@@ -47,8 +47,10 @@
 						return;
 					}
 
-					Component::style('@nl-design-system-candidate/paragraph-css');
-					echo '<p class="nl-paragraph owc-zaken-empty">' . esc_html($tab['emptyMessage'] ?? '') . '</p>';
+					Component::render('@nl-design-system-candidate/paragraph-react/Paragraph', [
+						'className' => 'owc-zaken-empty',
+						'children' => fn() => $tab['emptyMessage'] ?? '',
+					]);
 				}),
 			]);
 		}

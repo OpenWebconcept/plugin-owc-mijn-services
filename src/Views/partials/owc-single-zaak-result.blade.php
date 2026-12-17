@@ -14,5 +14,5 @@
 
 @if (isset($endDate))
 	@include('partials.nlds.candidate.heading', ['level' => 2, 'text' => __('Zaak resultaat', 'owc-mijn-services')])
-	<p class="nl-paragraph">{{ $result }}</p>
+	@include('partials.nlds.candidate.paragraph', ['text' => $result])
 @endif

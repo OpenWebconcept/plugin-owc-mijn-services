@@ -69,7 +69,7 @@
 @include('partials.nlds.candidate.heading', ['level' => 2, 'text' => __('Status', 'owc-mijn-services')])
 
 @if ($steps->isEmpty() || $zaak?->status?->statustype?->omschrijving === 'Niet Beschikbaar')
-	<p class="nl-paragraph">{{ __('Er is (momenteel) geen status beschikbaar.', 'owc-mijn-services') }}</p>
+	@include('partials.nlds.candidate.paragraph', ['text' => __('Er is (momenteel) geen status beschikbaar.', 'owc-mijn-services')])
 @else
 	@include('partials.nlds.denhaag.status', ['steps' => $stepsData])
 @endif

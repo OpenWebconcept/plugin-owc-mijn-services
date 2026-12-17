@@ -7,11 +7,6 @@
 	if (!defined('ABSPATH')) {
 	    exit();
 	}
-
-	use AchttienVijftien\Erling\Component;
-
-	// The paragraphs of a zaak are written by hand, with the classes of this stylesheet.
-	Component::style('@nl-design-system-candidate/paragraph-css');
 @endphp
 
 @if (isset($zaak) && $zaak instanceof \OWC\ZGW\Entities\Zaak)
