@@ -10,7 +10,7 @@
 @endphp
 
 @if (isset($information_objects) && $information_objects->isNotEmpty())
-	<h2 class="nl-heading nl-heading--level-2">{{ __('Documenten', 'owc-mijn-services') }}</h2>
+	@include('partials.nlds.candidate.heading', ['level' => 2, 'text' => __('Documenten', 'owc-mijn-services')])
 
 	@foreach ($information_objects as $document)
 		@php

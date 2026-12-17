@@ -10,13 +10,12 @@
 
 	use AchttienVijftien\Erling\Component;
 
-	// The headings and paragraphs of a zaak are written by hand, with the classes of these two stylesheets.
-	Component::style('@nl-design-system-candidate/heading-css');
+	// The paragraphs of a zaak are written by hand, with the classes of this stylesheet.
 	Component::style('@nl-design-system-candidate/paragraph-css');
 @endphp
 
 @if (isset($zaak) && $zaak instanceof \OWC\ZGW\Entities\Zaak)
-	<h1 class="nl-heading nl-heading--level-1">{{ $zaak->title() ?: __('Zaakomschrijving ontbreekt', 'owc-mijn-services') }}</h1>
+	@include('partials.nlds.candidate.heading', ['level' => 1, 'text' => $zaak->title() ?: __('Zaakomschrijving ontbreekt', 'owc-mijn-services')])
 
 	@include('partials.owc-single-zaak-details', ['zaak' => $zaak])
 
@@ -42,5 +41,5 @@
 		'confidential_information_objects' => $confidential_information_objects,
 	])
 @else
-	<h1>{{ __('Zaak niet gevonden.', 'owc-mijn-services') }}</h1>
+	@include('partials.nlds.candidate.heading', ['level' => 1, 'text' => __('Zaak niet gevonden.', 'owc-mijn-services')])
 @endif

@@ -27,6 +27,6 @@
 	}
 @endphp
 
-<h2 class="nl-heading nl-heading--level-2">{{ __('Details', 'owc-mijn-services') }}</h2>
+@include('partials.nlds.candidate.heading', ['level' => 2, 'text' => __('Details', 'owc-mijn-services')])
 
 @include('partials.nlds.denhaag.description-list', ['items' => $zaakMeta])

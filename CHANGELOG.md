@@ -7,8 +7,10 @@
 -   Change: render the status steps of a zaak on the server with Erling instead of in the browser
 -   Change: render the tabs of the zaken overview on the server with Erling, with a script without React to switch between them
 -   Change: load the stylesheets of the NL Design components through Erling, which removes the stylesheets of both blocks and the front-end script of the zaak block
+-   Change: render the headings of a zaak, and the one shown when a zaak is not found, with the NL Design System heading component through Erling
 -   Chore: register the plugin's `parts` directory with Erling and leave it out of the coding standards check
 -   Chore: add `npm test` with a unit test for the tabs script
+-   Chore: replace `@nl-design-system-candidate/heading-css` ^1.1.1 with `@nl-design-system-candidate/heading-react` ^1.1.8, which brings heading-css 2.0.0
 
 ## [v0.24.0] - 2026-12-10
 

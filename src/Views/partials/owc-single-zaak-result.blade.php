@@ -13,6 +13,6 @@
 @endphp
 
 @if (isset($endDate))
-	<h2 class="nl-heading nl-heading--level-2">{{ __('Zaak resultaat', 'owc-mijn-services') }}</h2>
+	@include('partials.nlds.candidate.heading', ['level' => 2, 'text' => __('Zaak resultaat', 'owc-mijn-services')])
 	<p class="nl-paragraph">{{ $result }}</p>
 @endif

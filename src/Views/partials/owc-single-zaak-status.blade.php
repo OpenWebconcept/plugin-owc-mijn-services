@@ -66,7 +66,7 @@
 	}
 @endphp
 
-<h2 class="nl-heading nl-heading--level-2">{{ __('Status', 'owc-mijn-services') }}</h2>
+@include('partials.nlds.candidate.heading', ['level' => 2, 'text' => __('Status', 'owc-mijn-services')])
 
 @if ($steps->isEmpty() || $zaak?->status?->statustype?->omschrijving === 'Niet Beschikbaar')
 	<p class="nl-paragraph">{{ __('Er is (momenteel) geen status beschikbaar.', 'owc-mijn-services') }}</p>
