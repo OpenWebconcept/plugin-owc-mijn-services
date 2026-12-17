@@ -73,6 +73,8 @@ class MijnZaken extends Block
 					'message' => $only_current_zaken
 						? __( 'U heeft op dit moment geen lopende zaken.', 'owc-mijn-services' )
 						: __( 'Er zijn geen zaken gevonden.', 'owc-mijn-services' ),
+					// Having no zaken is not an error, so this message gets the neutral look.
+					'variant' => 'info',
 				)
 			);
 		}

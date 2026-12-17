@@ -20,6 +20,7 @@
 	},
 	"homepage": "https://github.com/OpenWebconcept/plugin-owc-mijn-services#readme",
 	"dependencies": {
+		"@gemeente-denhaag/alert": "^4.1.7",
 		"@gemeente-denhaag/card": "^5.0.1",
 		"@gemeente-denhaag/card-group": "^2.0.3",
 		"@gemeente-denhaag/case-card-element": "^1.1.1",
