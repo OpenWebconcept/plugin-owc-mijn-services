@@ -44,6 +44,7 @@ Both `owc-my-services/zaak` and `owc-my-services/mijn-zaken` blocks use componen
 
 - The NLDS components are rendered on the server with Erling, and their CSS is loaded when a block is placed on the page.  
 - The project should have NLDS design tokens available to ensure styling.  
+- The compiled parts in `parts/` are in version control. After changing a `Component::render` call in `src`, run `composer install` and `npm ci`, then `npm run compile` to compile them again.  
 
 #### Design tokens
 

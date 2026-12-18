@@ -6,6 +6,7 @@
 	"scripts": {
 		"start": "wp-scripts start --webpack-src-dir=resources/blocks && npm run scss",
 		"build": "wp-scripts build --webpack-src-dir=resources/blocks && npm run scss && npm run lint:css",
+		"compile": "node vendor/achttienvijftien/erling/bin/cli.mjs compile --root src --parts parts",
 		"lint:css": "wp-scripts lint-style \"parts/*.css\" \"resources/blocks/**/style.{css,scss}\" --allow-empty-input",
 		"scss": "webpack --config webpack.scss.config.js --mode=production",
 		"test": "wp-scripts test-unit-js"
