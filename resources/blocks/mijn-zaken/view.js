@@ -12,8 +12,22 @@ const initTabs = ( container ) => {
 	}
 
 	const indicator = container.querySelector( '.denhaag-tabs__tab-indicator' );
+	let current;
+
+	// The indicator is the line under the selected tab, which these two properties place.
+	const placeIndicator = () => {
+		indicator.style.setProperty(
+			'--_denhaag-tabs-tab-indicator-inset-inline-start',
+			`${ current.offsetLeft }px`
+		);
+		indicator.style.setProperty(
+			'--_denhaag-tabs-tab-indicator-size',
+			`${ current.offsetWidth }px`
+		);
+	};
 
 	const select = ( selected ) => {
+		current = selected;
 		tabs.forEach( ( tab ) => {
 			const isSelected = tab === selected;
 			const panel = document.getElementById(
@@ -27,15 +41,7 @@ const initTabs = ( container ) => {
 			panel.hidden = ! isSelected;
 		} );
 
-		// The indicator is the line under the selected tab, which these two properties place.
-		indicator.style.setProperty(
-			'--_denhaag-tabs-tab-indicator-inset-inline-start',
-			`${ selected.offsetLeft }px`
-		);
-		indicator.style.setProperty(
-			'--_denhaag-tabs-tab-indicator-size',
-			`${ selected.offsetWidth }px`
-		);
+		placeIndicator();
 	};
 
 	tabs.forEach( ( tab ) =>
@@ -68,6 +74,10 @@ const initTabs = ( container ) => {
 			( tab ) => tab.getAttribute( 'aria-selected' ) === 'true'
 		) ?? tabs[ 0 ]
 	);
+
+	// Zooming, the window width or a font that loads late can change the size of the tabs, so the indicator follows them, as in Den Haag's own Tabs.
+	const resizeObserver = new ResizeObserver( placeIndicator );
+	tabs.forEach( ( tab ) => resizeObserver.observe( tab ) );
 };
 
 document.addEventListener( 'DOMContentLoaded', () => {

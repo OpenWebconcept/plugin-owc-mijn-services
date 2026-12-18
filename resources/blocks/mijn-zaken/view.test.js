@@ -10,7 +10,7 @@ const panel = ( id, selected ) =>
 		selected ? '' : ' hidden'
 	}></div>`;
 
-test( 'selects a tab on a click, and on Enter after the arrow keys moved the focus', () => {
+const renderTabs = () => {
 	document.body.innerHTML = `<div class="js-nlds-denhaag-tab-component">
 		<div class="denhaag-tabs">
 			<div role="tablist">${ tab( 'a', true ) }${ tab( 'b', false ) }</div>
@@ -21,6 +21,20 @@ test( 'selects a tab on a click, and on Enter after the arrow keys moved the foc
 
 	require( './view' );
 	document.dispatchEvent( new Event( 'DOMContentLoaded' ) );
+};
+
+// jsdom has no ResizeObserver, so this stand-in hands its callback to the tests.
+let onResize;
+global.ResizeObserver = class {
+	constructor( callback ) {
+		onResize = callback;
+	}
+
+	observe() {}
+};
+
+test( 'selects a tab on a click, and on Enter after the arrow keys moved the focus', () => {
+	renderTabs();
 
 	const [ first, second ] = document.querySelectorAll( '[role="tab"]' );
 	const selected = () =>
@@ -52,4 +66,23 @@ test( 'selects a tab on a click, and on Enter after the arrow keys moved the foc
 
 	press( 'ArrowLeft' );
 	expect( document.activeElement ).toBe( second );
+} );
+
+test( 'moves the indicator along when the size of the tabs changes', () => {
+	renderTabs();
+
+	const second = document.getElementById( 'b' );
+	const indicator = document.querySelector( '.denhaag-tabs__tab-indicator' );
+	const indicatorStyle = ( name ) =>
+		indicator.style.getPropertyValue(
+			`--_denhaag-tabs-tab-indicator-${ name }`
+		);
+
+	second.click();
+	Object.defineProperty( second, 'offsetLeft', { value: 120 } );
+	Object.defineProperty( second, 'offsetWidth', { value: 80 } );
+	onResize();
+
+	expect( indicatorStyle( 'inset-inline-start' ) ).toBe( '120px' );
+	expect( indicatorStyle( 'size' ) ).toBe( '80px' );
 } );

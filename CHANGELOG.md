@@ -24,6 +24,7 @@
 -   Fix: update `@gemeente-denhaag/card` to ^5.2.2, `card-group` to ^2.1.8, `descriptionlist` to ^4.1.2, `file` to ^2.7.0, `process-steps` to ^4.3.6 and `tab` to ^3.4.2, and `step-marker` and `icons` to the ^3.1.3 and ^4.3.0 these use, so the case card and the tabs show a focus outline with the tokens of the OWC themes (WCAG 2.4.7)
 -   Chore: allow in the design token check the minimum font size and the line height of the number badge, which `@gemeente-denhaag/tab` 3.4.2 brings into the tab stylesheet
 -   Change: give the file component the markup of `@gemeente-denhaag/file` 2.7.0, with its new PDF icon, a separate space between the file name and its details, and its status element
+-   Fix: keep the line under the selected tab in place when the tabs change size, for example after zooming, with a `ResizeObserver` as in the `Tabs` of `@gemeente-denhaag/tab`
 
 ## [v0.24.0] - 2026-12-10
 
