@@ -18,6 +18,7 @@
 -   Chore: replace `@nl-design-system-candidate/paragraph-css` ^2.1.1 with `@nl-design-system-candidate/paragraph-react` ^2.2.3, which brings paragraph-css 3.0.0
 -   Chore: add `@gemeente-denhaag/step-marker` ^3.0.0 and `@gemeente-denhaag/icons` ^3.0.2, which the status steps use but which were only installed as dependencies of other packages
 -   Chore: check in `npm run build` that the front-end CSS takes colour, typography and spacing from design tokens, with stylelint and `stylelint-declaration-strict-value` ^1.13.0, allowing only the fixed values Den Haag's stylesheets already have
+-   Fix: drop `aria-labelledby` and `aria-describedby` from the file component, as `@gemeente-denhaag/file` 2.7.0 does, so the accessible name of a download link includes "Download" (WCAG 2.5.3)
 
 ## [v0.24.0] - 2026-12-10
 

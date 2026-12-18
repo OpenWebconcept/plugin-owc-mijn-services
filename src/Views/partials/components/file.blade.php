@@ -13,13 +13,9 @@
     /**
      * @var string $extension
      * @var string $href
-     * @var string $id
      * @var string $name
      * @var string $meta
      */
-
-    $nameId = 'name-' . $id;
-    $descriptionId = 'description-' . $id;
 
     /**
      * Note: this component is only meant to temporarily replace the NL Design component until the outstanding issues
@@ -31,7 +27,7 @@
 @endphp
 
 @if ($href)
-    <a href="{{ $href }}" download="{{ $name }}" class="denhaag-file" aria-labelledby="{{ $nameId }}" @if ($meta) aria-describedby="{{ $descriptionId }}" @endif>
+    <a href="{{ $href }}" download="{{ $name }}" class="denhaag-file">
         <div class="denhaag-file__left">
             <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" viewBox="0 0 24 25" class="denhaag-icon denhaag-file__icon" focusable="false" aria-hidden="true" shape-rendering="auto">
                 @if ($extension === 'pdf')
@@ -45,9 +41,9 @@
         </div>
         <div class="denhaag-file__right">
             <div class="denhaag-file__label">
-                <span id="{{ $nameId }}"><bdi translate="no" class="utrecht-url-data">{{ $name }}</bdi></span>
+                <span><bdi translate="no" class="utrecht-url-data">{{ $name }}</bdi></span>
                 @if ($meta)
-                    <span id="{{ $descriptionId }}">({{ $meta }})</span>
+                    <span>({{ $meta }})</span>
                 @endif
             </div>
             <div class="denhaag-file__link">
