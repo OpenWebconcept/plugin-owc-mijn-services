@@ -5,6 +5,8 @@ These blocks are the foundation of the plugin, allowing you to easily configure,
 
 ## Installation
 
+The plugin requires [CMB2](https://wordpress.org/plugins/cmb2/): install and activate it first, as WordPress refuses to activate this plugin without it.
+
 ### Manual installation
 
 1. Upload the 'owc-mijn-services' folder in to the `/wp-content/plugins/` directory.
