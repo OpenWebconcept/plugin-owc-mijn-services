@@ -62,6 +62,7 @@ Den Haag's own stylesheets have some fixed values. `stylelint.config.js` allows 
 | alert, card, file, icons and process-steps | `.denhaag-icon { font-size: 1.5rem }`, the size of every icon |
 | process-steps | `.denhaag-process-steps__step-header { gap: 16px }` and `.denhaag-process-steps__step-header--nested { gap: 24px }` |
 | process-steps | `.denhaag-process-steps__step-meta { margin-inline-start: calc(var(--denhaag-step-marker-size) + 16px) }` and `.denhaag-process-steps__step-meta--nested { margin-inline-start: 48px }` |
+| tab | `.nl-number-badge { font-size: max(var(--nl-number-badge-font-size), 1rem); line-height: 1 }`, from the NL Design System number badge that the tabs bring along, which the plugin does not show |
 
 ## Settings
 

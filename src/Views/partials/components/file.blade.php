@@ -13,13 +13,9 @@
     /**
      * @var string $extension
      * @var string $href
-     * @var string $id
      * @var string $name
      * @var string $meta
      */
-
-    $nameId = 'name-' . $id;
-    $descriptionId = 'description-' . $id;
 
     /**
      * Note: this component is only meant to temporarily replace the NL Design component until the outstanding issues
@@ -31,24 +27,20 @@
 @endphp
 
 @if ($href)
-    <a href="{{ $href }}" download="{{ $name }}" class="denhaag-file" aria-labelledby="{{ $nameId }}" @if ($meta) aria-describedby="{{ $descriptionId }}" @endif>
+    <a href="{{ $href }}" download="{{ $name }}" class="denhaag-file">
         <div class="denhaag-file__left">
-            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" viewBox="0 0 24 25" class="denhaag-icon denhaag-file__icon" focusable="false" aria-hidden="true" shape-rendering="auto">
-                @if ($extension === 'pdf')
-                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 2.5H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-11z"></path>
-                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 2.5v7h7"></path>
-                @else
+            @if ($extension === 'pdf')
+                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" viewBox="0 0 24 24" class="denhaag-icon denhaag-file__icon" focusable="false" aria-hidden="true" shape-rendering="auto"><path fill="currentColor" d="M14.5 2.5q.083 0 .164.015.017.002.034.005l.048.011q.024.005.047.012.144.045.267.128l.074.056q.038.03.073.066l5 5c.181.18.293.43.293.707v11a3 3 0 0 1-3 3h-10a3 3 0 0 1-3-3v-14a3 3 0 0 1 3-3zm-7 2a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-10h-3a2 2 0 0 1-2-2v-3zm8 3h1.586L15.5 5.914z"></path></svg>
+            @else
+                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" viewBox="0 0 24 25" class="denhaag-icon denhaag-file__icon" focusable="false" aria-hidden="true" shape-rendering="auto">
                     <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 3.5H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-14a2 2 0 0 0-2-2"></path>
                     <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.5 10.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M21 15.5l-5-5-11 11"></path>
-                @endif
-            </svg>
+                </svg>
+            @endif
         </div>
         <div class="denhaag-file__right">
             <div class="denhaag-file__label">
-                <span id="{{ $nameId }}"><bdi translate="no" class="utrecht-url-data">{{ $name }}</bdi></span>
-                @if ($meta)
-                    <span id="{{ $descriptionId }}">({{ $meta }})</span>
-                @endif
+                <span><bdi translate="no" class="utrecht-url-data">{{ $name }}</bdi></span><span> </span>@if ($meta)<span>({{ $meta }})</span>@endif
             </div>
             <div class="denhaag-file__link">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="1em" height="1em" class="denhaag-icon denhaag-file__link__icon" focusable="false" aria-hidden="true" shape-rendering="auto">
@@ -57,5 +49,6 @@
                 <div class="utrecht-link" tabindex="-1">{{ __('Download', 'owc-mijn-services') }}</div>
             </div>
         </div>
+        <span role="status" aria-atomic="true" class="denhaag-file__sr-only"></span>
     </a>
 @endif
