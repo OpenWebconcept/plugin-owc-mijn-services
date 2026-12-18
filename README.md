@@ -64,6 +64,17 @@ Den Haag's own stylesheets have some fixed values. `stylelint.config.js` allows 
 | process-steps | `.denhaag-process-steps__step-meta { margin-inline-start: calc(var(--denhaag-step-marker-size) + 16px) }` and `.denhaag-process-steps__step-meta--nested { margin-inline-start: 48px }` |
 | tab | `.nl-number-badge { font-size: max(var(--nl-number-badge-font-size), 1rem); line-height: 1 }`, from the NL Design System number badge that the tabs bring along, which the plugin does not show |
 
+## Upgrading from 0.x to 1.0.0
+
+Version 1.0.0 renders the NL Design System components on the server with Erling, instead of in the browser with React. Composer does not move a `^0.24` constraint to 1.0.0 by itself, so a site stays on 0.x until you change it.
+
+- **PHP 8.3** or newer is required, instead of 8.1.
+- **Composer:** the plugin now requires `achttienvijftien/erling`. It isn't on Packagist yet, so a site that installs the plugin with Composer adds its repository first: `composer config repositories.erling vcs https://github.com/achttienvijftien/erling`.
+- **Design tokens:** as before, the site's theme has to load NL Design System design tokens, for example one of the `@openwebconcept/theme-*` packages. The plugin only brings the stylesheets of the components themselves.
+- **Front-end assets:** the blocks no longer load React or stylesheets of their own. Each component's stylesheet is enqueued, with an `erling-` handle, on the page that renders it. The zaak block has no front-end script any more, and the script of the mijn-zaken block only switches tabs.
+- **Markup:** the components' HTML is now part of the page itself, so the empty `js-nlds-denhaag-tab-component` and `js-nlds-denhaag-case-card-component` elements are gone. Errors, and the message for having no zaken, use the Den Haag alert component instead of the `owc-mijn-services-error__heading` and `owc-mijn-services-error__message` elements. Headings and paragraphs use the NL Design System heading and paragraph components. Check custom CSS and scripts that target the old markup.
+- **Overridden templates** (see [Customizing Template Paths](#customizing-template-paths)): compare them with the views in `src/Views`. An override can call `Component::render` for the same component with the same fixed props as the plugin's views. Other props need a part compiled by your theme, otherwise nothing is rendered and Erling logs a warning.
+
 ## Settings
 
 All settings are available under **Settings > OWC Mijn Services** in the WordPress admin. By

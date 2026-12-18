@@ -4,8 +4,50 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "df97a99b66c51be639e9e2b5c185417f",
+    "content-hash": "9cd062b5f43016dd120519d500f34710",
     "packages": [
+        {
+            "name": "achttienvijftien/erling",
+            "version": "v0.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/achttienvijftien/erling.git",
+                "reference": "05088035f59d05c34f915eca2cace67a9d9f9cf61f24d1dd6b2b4a04b59dbbd4"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/achttienvijftien/erling/zipball/05088035f59d05c34f915eca2cace67a9d9f9cf61f24d1dd6b2b4a04b59dbbd4",
+                "reference": "05088035f59d05c34f915eca2cace67a9d9f9cf61f24d1dd6b2b4a04b59dbbd4",
+                "shasum": ""
+            },
+            "require": {
+                "nikic/php-parser": "^5.0",
+                "php": "^8.3"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "AchttienVijftien\\Erling\\": "src/",
+                    "AchttienVijftien\\Erling\\Extract\\": "lib/extract/"
+                }
+            },
+            "license": [
+                "EUPL-1.2"
+            ],
+            "authors": [
+                {
+                    "name": "1815",
+                    "email": "it@1815.nl",
+                    "homepage": "https://1815.nl"
+                }
+            ],
+            "description": "Build-compiled design-system component parts for WordPress, with interactive islands.",
+            "support": {
+                "source": "https://github.com/achttienvijftien/erling/tree/v0.1.0",
+                "issues": "https://github.com/achttienvijftien/erling/issues"
+            },
+            "time": "2026-12-18T21:39:51+00:00"
+        },
         {
             "name": "eftec/bladeone",
             "version": "4.19.1",
@@ -294,6 +336,64 @@
                 }
             ],
             "time": "2026-01-02T08:56:05+00:00"
+        },
+        {
+            "name": "nikic/php-parser",
+            "version": "v5.10.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/nikic/PHP-Parser.git",
+                "reference": "95d3450d7b8421795182fb4e310aa3c949423fa7"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/nikic/PHP-Parser/zipball/95d3450d7b8421795182fb4e310aa3c949423fa7",
+                "reference": "95d3450d7b8421795182fb4e310aa3c949423fa7",
+                "shasum": ""
+            },
+            "require": {
+                "ext-json": "*",
+                "ext-tokenizer": "*",
+                "php": ">=7.4"
+            },
+            "require-dev": {
+                "ircmaxell/php-yacc": "^0.0.7",
+                "phpunit/phpunit": "^9.0"
+            },
+            "bin": [
+                "bin/php-parse"
+            ],
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "5.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "PhpParser\\": "lib/PhpParser"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "BSD-3-Clause"
+            ],
+            "authors": [
+                {
+                    "name": "Nikita Popov"
+                }
+            ],
+            "description": "A PHP parser written in PHP",
+            "keywords": [
+                "parser",
+                "php"
+            ],
+            "support": {
+                "issues": "https://github.com/nikic/PHP-Parser/issues",
+                "source": "https://github.com/nikic/PHP-Parser/tree/v5.10.0"
+            },
+            "time": "2026-11-28T17:47:43+00:00",
+            "published-time": "2026-11-28T17:48:41+00:00"
         },
         {
             "name": "owc/idp-userdata",
