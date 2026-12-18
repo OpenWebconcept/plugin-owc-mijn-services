@@ -20,7 +20,7 @@ declare(strict_types=1);
  * Text Domain:       owc-mijn-services
  * Domain Path:       /languages
  * Requires at least: 6.7
- * Requires PHP:      8.1
+ * Requires PHP:      8.3
  * Requires Plugins:  cmb2
  */
 

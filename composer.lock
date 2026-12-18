@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "929b57198ab22413e354762717431b30",
+    "content-hash": "df97a99b66c51be639e9e2b5c185417f",
     "packages": [
         {
             "name": "eftec/bladeone",
@@ -1068,7 +1068,7 @@
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
-        "php": "^8.1"
+        "php": "^8.3"
     },
     "platform-dev": {},
     "plugin-api-version": "2.11.0"

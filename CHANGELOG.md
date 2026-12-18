@@ -10,6 +10,7 @@
 -   Change: render the headings of a zaak, and the one shown when a zaak is not found, with the NL Design System heading component through Erling
 -   Change: show errors and the message for having no zaken with the Den Haag alert component through Erling, as an error and as information
 -   Change: render the paragraphs with the NL Design System paragraph component through Erling, instead of writing them by hand
+-   Change: require PHP 8.3 or newer, as PHP 8.2 reaches its end of life on 31 December 2026 (`php` constraint `^8.1` to `^8.3`, `Requires PHP` header 8.1 to 8.3)
 -   Chore: register the plugin's `parts` directory with Erling and leave it out of the coding standards check
 -   Chore: add `npm test` with a unit test for the tabs script
 -   Chore: replace `@nl-design-system-candidate/heading-css` ^1.1.1 with `@nl-design-system-candidate/heading-react` ^1.1.8, which brings heading-css 2.0.0
