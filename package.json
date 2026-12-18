@@ -26,7 +26,9 @@
 		"@gemeente-denhaag/case-card-element": "^1.1.1",
 		"@gemeente-denhaag/descriptionlist": "^4.0.2",
 		"@gemeente-denhaag/file": "^2.1.1",
+		"@gemeente-denhaag/icons": "^3.0.2",
 		"@gemeente-denhaag/process-steps": "^4.2.2",
+		"@gemeente-denhaag/step-marker": "^3.0.0",
 		"@gemeente-denhaag/tab": "^3.0.0",
 		"@nl-design-system-candidate/heading-react": "^1.1.8",
 		"@nl-design-system-candidate/paragraph-react": "^2.2.3"
