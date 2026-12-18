@@ -53,6 +53,16 @@ module.exports = {
 			},
 		},
 		{
+			// Den Haag's tabs bring the number badge, which sets a minimum font size and a line height of its own.
+			files: [ 'parts/gemeente-denhaag-tab.css' ],
+			rules: {
+				'scale-unlimited/declaration-strict-value': tokens( {
+					'font-size': [ ...keywords, tokenMath, 'max(var(--nl-number-badge-font-size),1rem)' ],
+					'line-height': [ ...keywords, tokenMath, '1' ],
+				} ),
+			},
+		},
+		{
 			// Den Haag's process steps space their header and nested steps with fixed values.
 			files: [ 'parts/gemeente-denhaag-process-steps.css' ],
 			rules: {
