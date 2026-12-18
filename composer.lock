@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9cd062b5f43016dd120519d500f34710",
+    "content-hash": "84f8ebed4f7cd31321d17049fa1b74a0",
     "packages": [
         {
             "name": "achttienvijftien/erling",
@@ -31,6 +31,7 @@
                     "AchttienVijftien\\Erling\\Extract\\": "lib/extract/"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "EUPL-1.2"
             ],
@@ -43,10 +44,11 @@
             ],
             "description": "Build-compiled design-system component parts for WordPress, with interactive islands.",
             "support": {
-                "source": "https://github.com/achttienvijftien/erling/tree/v0.1.0",
-                "issues": "https://github.com/achttienvijftien/erling/issues"
+                "issues": "https://github.com/achttienvijftien/erling/issues",
+                "source": "https://github.com/achttienvijftien/erling/tree/v0.1.0"
             },
-            "time": "2026-12-18T21:39:51+00:00"
+            "time": "2026-12-18T21:39:51+00:00",
+            "published-time": "2026-12-18T21:39:57+00:00"
         },
         {
             "name": "eftec/bladeone",

@@ -70,7 +70,7 @@ Den Haag's own stylesheets have some fixed values. `stylelint.config.js` allows 
 Version 1.0.0 renders the NL Design System components on the server with Erling, instead of in the browser with React. Composer does not move a `^0.24` constraint to 1.0.0 by itself, so a site stays on 0.x until you change it.
 
 - **PHP 8.3** or newer is required, instead of 8.1.
-- **Composer:** the plugin now requires `achttienvijftien/erling`. It isn't on Packagist yet, so a site that installs the plugin with Composer adds its repository first: `composer config repositories.erling vcs https://github.com/achttienvijftien/erling`.
+- **Composer:** the plugin now requires `achttienvijftien/erling`, which `composer install` brings in from Packagist.
 - **Design tokens:** as before, the site's theme has to load NL Design System design tokens, for example one of the `@openwebconcept/theme-*` packages. The plugin only brings the stylesheets of the components themselves.
 - **Front-end assets:** the blocks no longer load React or stylesheets of their own. Each component's stylesheet is enqueued, with an `erling-` handle, on the page that renders it. The zaak block has no front-end script any more, and the script of the mijn-zaken block only switches tabs.
 - **Markup:** the components' HTML is now part of the page itself, so the empty `js-nlds-denhaag-tab-component` and `js-nlds-denhaag-case-card-component` elements are gone. Errors, and the message for having no zaken, use the Den Haag alert component instead of the `owc-mijn-services-error__heading` and `owc-mijn-services-error__message` elements. Headings and paragraphs use the NL Design System heading and paragraph components. Check custom CSS and scripts that target the old markup.

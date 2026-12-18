@@ -37,10 +37,6 @@
 		{
 			"type": "vcs",
 			"url": "git@github.com:OpenWebconcept/idp-userdata.git"
-		},
-		{
-			"type": "vcs",
-			"url": "https://github.com/achttienvijftien/erling"
 		}
 	],
 	"require": {
