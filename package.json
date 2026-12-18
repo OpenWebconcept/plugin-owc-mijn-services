@@ -5,7 +5,8 @@
 	"main": "index.js",
 	"scripts": {
 		"start": "wp-scripts start --webpack-src-dir=resources/blocks && npm run scss",
-		"build": "wp-scripts build --webpack-src-dir=resources/blocks && npm run scss",
+		"build": "wp-scripts build --webpack-src-dir=resources/blocks && npm run scss && npm run lint:css",
+		"lint:css": "wp-scripts lint-style \"parts/*.css\" \"resources/blocks/**/style.{css,scss}\" --allow-empty-input",
 		"scss": "webpack --config webpack.scss.config.js --mode=production",
 		"test": "wp-scripts test-unit-js"
 	},
@@ -37,6 +38,7 @@
 		"@wordpress/scripts": "^31.8.0",
 		"copy-webpack-plugin": "^10.2.4",
 		"mini-css-extract-plugin": "^2.9.4",
-		"sass": "^1.93.2"
+		"sass": "^1.93.2",
+		"stylelint-declaration-strict-value": "^1.13.0"
 	}
 }

@@ -45,6 +45,24 @@ Both `owc-my-services/zaak` and `owc-my-services/mijn-zaken` blocks use componen
 - The NLDS components are rendered on the server with Erling, and their CSS is loaded when a block is placed on the page.  
 - The project should have NLDS design tokens available to ensure styling.  
 
+#### Design tokens
+
+`npm run build` ends with `npm run lint:css`, which uses stylelint with [`stylelint-declaration-strict-value`](https://github.com/AndyOGo/stylelint-declaration-strict-value) to check that the front-end CSS takes its colour, typography and spacing from design tokens. That CSS is the component stylesheets in `parts/`, plus any `style.css` of a block. A value passes when it is a CSS variable, or `calc()`, `min()`, `max()` or `clamp()` over variables without a length of its own. These pass as well:
+
+- keywords such as `inherit`, `none`, `0` and `auto`;
+- `currentColor` and `transparent` for colours, and the system colours of forced colours mode, such as `ButtonText`;
+- the `-1px` margin of text that is only there for screen readers.
+
+The admin and editor stylesheets are not checked, as the WordPress admin has no theme tokens.
+
+Den Haag's own stylesheets have some fixed values. `stylelint.config.js` allows exactly these, per stylesheet, so any new fixed value fails the build:
+
+| Stylesheet | Fixed value |
+|---|---|
+| alert, card, file, icons and process-steps | `.denhaag-icon { font-size: 1.5rem }`, the size of every icon |
+| process-steps | `.denhaag-process-steps__step-header { gap: 16px }` and `.denhaag-process-steps__step-header--nested { gap: 24px }` |
+| process-steps | `.denhaag-process-steps__step-meta { margin-inline-start: calc(var(--denhaag-step-marker-size) + 16px) }` and `.denhaag-process-steps__step-meta--nested { margin-inline-start: 48px }` |
+
 ## Settings
 
 All settings are available under **Settings > OWC Mijn Services** in the WordPress admin. By
