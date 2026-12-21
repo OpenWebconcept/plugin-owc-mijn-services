@@ -21,6 +21,7 @@ if ( ! defined( 'ABSPATH' )) {
 
 use CMB2_Field;
 use OWC\My_Services\CMB2\SelectOptgroupType;
+use OWC\My_Services\ContainerResolver;
 use OWC\My_Services\Controllers\InformatieobjecttypenCacheController;
 use OWC\My_Services\Controllers\ZaaktypenCacheController;
 use OWC\My_Services\Services\LoggerService;
@@ -215,6 +216,9 @@ class OptionsPageRegistrar
 					'style'            => 'width: 100%;',
 					'data-placeholder' => __( 'Zoek en selecteer een zaaktype…', 'owc-mijn-services' ),
 				),
+				'after_field'   => function () {
+					$this->render_empty_zaaktype_catalog_hint();
+				},
 			)
 		);
 
@@ -539,10 +543,7 @@ class OptionsPageRegistrar
 	 */
 	private function get_zaaktype_start_date_options( CMB2_Field $field ): array
 	{
-		// Built once per request, as this runs for every row of the repeatable group.
-		$this->zaaktype_catalog ??= ( new ZaaktypeCatalog() )->per_filtering_supplier();
-
-		$options = $this->zaaktype_catalog;
+		$options = $this->get_zaaktype_catalog();
 		$saved   = $field->value();
 
 		if ( ! is_string( $saved ) || '' === $saved) {
@@ -568,6 +569,39 @@ class OptionsPageRegistrar
 		$options[ $saved ] = $saved;
 
 		return $options;
+	}
+
+	/**
+	 * Returns the zaaktypen per filtering supplier offered in the 'Startdatum per zaaktype' rows.
+	 *
+	 * @since 0.24.1
+	 *
+	 * @return array<string, array<string, string>>
+	 */
+	private function get_zaaktype_catalog(): array
+	{
+		// Built once per request, as this runs for every row of the repeatable group.
+		return $this->zaaktype_catalog ??= ( new ZaaktypeCatalog() )->per_filtering_supplier();
+	}
+
+	/**
+	 * Explains below the zaaktype select of a 'Startdatum per zaaktype' row why it offers no
+	 * zaaktypen: either no supplier is selected under 'Zaaktypefiltering ondersteunde
+	 * leveranciers', or none of the selected suppliers has cached zaaktypen yet.
+	 *
+	 * @since 0.24.1
+	 */
+	private function render_empty_zaaktype_catalog_hint(): void
+	{
+		if (array() !== $this->get_zaaktype_catalog()) {
+			return;
+		}
+
+		$message = array() === (array) ContainerResolver::make()->get( 'display.zaaktype-filtering-suppliers' )
+			? __( 'Er zijn geen zaaktypen beschikbaar. Selecteer eerst bij \'Zaaktypefiltering ondersteunde leveranciers\' minimaal één leverancier en sla de instellingen op.', 'owc-mijn-services' )
+			: __( 'Er zijn geen zaaktypen beschikbaar voor de leveranciers met zaaktypefiltering. Gebruik de knop \'Zaaktypen opnieuw ophalen\' om ze op te halen.', 'owc-mijn-services' );
+
+		printf( '<p class="cmb2-metabox-description">%s</p>', esc_html( $message ) );
 	}
 
 	/**
