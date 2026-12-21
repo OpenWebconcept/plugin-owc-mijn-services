@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+-   Fixed: explain why the zaaktype select of a 'Startdatum per zaaktype' row is empty
+
 ## [v0.24.0] - 2026-12-10
 
 -   Added: configurable log directory to keep log files outside the webroot
