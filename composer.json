@@ -45,7 +45,7 @@
 		"owc/zgw-api": "^2.5",
 		"owc/idp-userdata": "^1.2",
 		"eftec/bladeone": "^4.19",
-		"achttienvijftien/erling": "^0.1"
+		"achttienvijftien/erling": "^0.2"
 	},
 	"require-dev": {
 		"squizlabs/php_codesniffer": "^3.7",

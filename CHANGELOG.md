@@ -5,16 +5,17 @@
 -   Change: render the description lists of a zaak on the server with Erling instead of in the browser
 -   Change: render the case cards of the zaken overview on the server with Erling instead of in the browser, and the card group around them by hand with its stylesheet from Erling
 -   Change: render the status steps of a zaak on the server with Erling instead of in the browser
--   Change: render the tabs of the zaken overview on the server with Erling, with a script without React to switch between them
+-   Change: render the tabs of the zaken overview on the server with Erling, after which the `Tabs` component of `@gemeente-denhaag/tab` takes them over in the browser, with React included in the script of the plugin
 -   Change: load the stylesheets of the NL Design components through Erling, which removes the stylesheets of both blocks and the front-end script of the zaak block
 -   Change: render the headings of a zaak, and the one shown when a zaak is not found, with the NL Design System heading component through Erling
 -   Change: show errors and the message for having no zaken with the Den Haag alert component through Erling, as an error and as information
 -   Change: render the paragraphs with the NL Design System paragraph component through Erling, instead of writing them by hand
 -   Change: require PHP 8.3 or newer, as PHP 8.2 reaches its end of life on 31 December 2026 (`php` constraint `^8.1` to `^8.3`, `Requires PHP` header 8.1 to 8.3)
--   Change: require `achttienvijftien/erling` ^0.1 (v0.1.0, with `nikic/php-parser` v5.10.0) from Packagist
+-   Change: require `achttienvijftien/erling` ^0.2 (v0.2.0, with `nikic/php-parser` v5.10.0) from Packagist
 -   Chore: add `npm run compile`, which compiles the Erling parts in `parts/` from the `Component::render` calls in `src`
 -   Chore: register the plugin's `parts` directory with Erling and leave it out of the coding standards check
--   Chore: add `npm test` with a unit test for the tabs script
+-   Chore: add `npm run islands`, part of `npm run build`, which builds the script of the interactive components from the entry that `npm run compile` writes
+-   Chore: add `react` and `react-dom` ^18.3.1, which `npm run islands` builds into that script
 -   Chore: replace `@nl-design-system-candidate/heading-css` ^1.1.1 with `@nl-design-system-candidate/heading-react` ^1.1.8, which brings heading-css 2.0.0
 -   Chore: add `@gemeente-denhaag/alert` ^4.1.7
 -   Chore: replace `@nl-design-system-candidate/paragraph-css` ^2.1.1 with `@nl-design-system-candidate/paragraph-react` ^2.2.3, which brings paragraph-css 3.0.0
@@ -24,7 +25,6 @@
 -   Fix: update `@gemeente-denhaag/card` to ^5.2.2, `card-group` to ^2.1.8, `descriptionlist` to ^4.1.2, `file` to ^2.7.0, `process-steps` to ^4.3.6 and `tab` to ^3.4.2, and `step-marker` and `icons` to the ^3.1.3 and ^4.3.0 these use, so the case card and the tabs show a focus outline with the tokens of the OWC themes (WCAG 2.4.7)
 -   Chore: allow in the design token check the minimum font size and the line height of the number badge, which `@gemeente-denhaag/tab` 3.4.2 brings into the tab stylesheet
 -   Change: give the file component the markup of `@gemeente-denhaag/file` 2.7.0, with its new PDF icon, a separate space between the file name and its details, and its status element
--   Fix: keep the line under the selected tab in place when the tabs change size, for example after zooming, with a `ResizeObserver` as in the `Tabs` of `@gemeente-denhaag/tab`
 
 ## [v0.24.0] - 2026-12-10
 

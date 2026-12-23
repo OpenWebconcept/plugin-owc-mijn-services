@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "84f8ebed4f7cd31321d17049fa1b74a0",
+    "content-hash": "109a2e0c4b1f44f28987007b12539bf8",
     "packages": [
         {
             "name": "achttienvijftien/erling",
-            "version": "v0.1.0",
+            "version": "v0.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/achttienvijftien/erling.git",
-                "reference": "05088035f59d05c34f915eca2cace67a9d9f9cf61f24d1dd6b2b4a04b59dbbd4"
+                "reference": "10d638d15b98ee23c2209ac9cefc2011308a9c2448dc489c9dca968ba6c780a2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/achttienvijftien/erling/zipball/05088035f59d05c34f915eca2cace67a9d9f9cf61f24d1dd6b2b4a04b59dbbd4",
-                "reference": "05088035f59d05c34f915eca2cace67a9d9f9cf61f24d1dd6b2b4a04b59dbbd4",
+                "url": "https://api.github.com/repos/achttienvijftien/erling/zipball/10d638d15b98ee23c2209ac9cefc2011308a9c2448dc489c9dca968ba6c780a2",
+                "reference": "10d638d15b98ee23c2209ac9cefc2011308a9c2448dc489c9dca968ba6c780a2",
                 "shasum": ""
             },
             "require": {
@@ -45,10 +45,10 @@
             "description": "Build-compiled design-system component parts for WordPress, with interactive islands.",
             "support": {
                 "issues": "https://github.com/achttienvijftien/erling/issues",
-                "source": "https://github.com/achttienvijftien/erling/tree/v0.1.0"
+                "source": "https://github.com/achttienvijftien/erling/tree/v0.2.0"
             },
-            "time": "2026-12-18T21:39:51+00:00",
-            "published-time": "2026-12-18T21:39:57+00:00"
+            "time": "2026-12-23T12:33:38+00:00",
+            "published-time": "2026-12-23T12:44:08+00:00"
         },
         {
             "name": "eftec/bladeone",

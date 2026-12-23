@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' )) {
 }
 
 /**
- * Points Erling at the component parts compiled into this plugin.
+ * Points Erling at the component parts compiled into this plugin, and registers the script of its interactive components.
  */
 class ErlingServiceProvider extends ServiceProvider
 {
@@ -28,6 +28,7 @@ class ErlingServiceProvider extends ServiceProvider
 	public function register(): void
 	{
 		add_filter( 'erling/locations', $this->add_parts_location( ... ) );
+		add_action( 'init', $this->register_islands_script( ... ) );
 	}
 
 	/**
@@ -49,5 +50,19 @@ class ErlingServiceProvider extends ServiceProvider
 		$locations[] = OWC_MY_SERVICES_DIR_PATH . 'parts';
 
 		return $locations;
+	}
+
+	/**
+	 * Register the components' own script, which the compiled parts of interactive components enqueue by this handle.
+	 */
+	public function register_islands_script(): void
+	{
+		wp_register_script(
+			'owc-mijn-services-islands',
+			owc_mijn_services_asset_url( 'islands/islands.js' ),
+			array(), // The script contains its own React, which must not be mixed with the one of WordPress.
+			\VERSION,
+			array( 'in_footer' => true )
+		);
 	}
 }

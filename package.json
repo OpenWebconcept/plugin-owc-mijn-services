@@ -5,11 +5,11 @@
 	"main": "index.js",
 	"scripts": {
 		"start": "wp-scripts start --webpack-src-dir=resources/blocks && npm run scss",
-		"build": "wp-scripts build --webpack-src-dir=resources/blocks && npm run scss && npm run lint:css",
-		"compile": "node vendor/achttienvijftien/erling/bin/cli.mjs compile --root src --parts parts",
+		"build": "wp-scripts build --webpack-src-dir=resources/blocks && npm run islands && npm run scss && npm run lint:css",
+		"compile": "node vendor/achttienvijftien/erling/bin/cli.mjs compile --root src --parts parts --entry resources/islands.js --handle owc-mijn-services-islands",
+		"islands": "WP_NO_EXTERNALS=true wp-scripts build ./resources/islands.js --output-path=build/islands",
 		"lint:css": "wp-scripts lint-style \"parts/*.css\" \"resources/blocks/**/style.{css,scss}\" --allow-empty-input",
-		"scss": "webpack --config webpack.scss.config.js --mode=production",
-		"test": "wp-scripts test-unit-js"
+		"scss": "webpack --config webpack.scss.config.js --mode=production"
 	},
 	"repository": {
 		"type": "git",
@@ -33,7 +33,9 @@
 		"@gemeente-denhaag/step-marker": "^3.1.3",
 		"@gemeente-denhaag/tab": "^3.4.2",
 		"@nl-design-system-candidate/heading-react": "^1.1.8",
-		"@nl-design-system-candidate/paragraph-react": "^2.2.3"
+		"@nl-design-system-candidate/paragraph-react": "^2.2.3",
+		"react": "^18.3.1",
+		"react-dom": "^18.3.1"
 	},
 	"devDependencies": {
 		"@wordpress/scripts": "^31.8.0",

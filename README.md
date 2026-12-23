@@ -47,6 +47,7 @@ Both `owc-my-services/zaak` and `owc-my-services/mijn-zaken` blocks use componen
 - The NLDS components are rendered on the server with Erling, and their CSS is loaded when a block is placed on the page.  
 - The project should have NLDS design tokens available to ensure styling.  
 - The compiled parts in `parts/` are in version control. After changing a `Component::render` call in `src`, run `composer install` and `npm ci`, then `npm run compile` to compile them again.  
+- Interactive components, now only the tabs, run their own React code in the browser. `npm run compile` writes `resources/islands.js` for them, which `npm run build` turns into `build/islands/`, so compile before you build. That script contains the React version from `package.json`, so it doesn't depend on the one WordPress includes.  
 
 #### Design tokens
 
@@ -74,7 +75,7 @@ Version 1.0.0 renders the NL Design System components on the server with Erling,
 - **PHP 8.3** or newer is required, instead of 8.1.
 - **Composer:** the plugin now requires `achttienvijftien/erling`, which `composer install` brings in from Packagist.
 - **Design tokens:** as before, the site's theme has to load NL Design System design tokens, for example one of the `@openwebconcept/theme-*` packages. The plugin only brings the stylesheets of the components themselves.
-- **Front-end assets:** the blocks no longer load React or stylesheets of their own. Each component's stylesheet is enqueued, with an `erling-` handle, on the page that renders it. The zaak block has no front-end script any more, and the script of the mijn-zaken block only switches tabs.
+- **Front-end assets:** the blocks no longer have stylesheets of their own. Each component's stylesheet is enqueued, with an `erling-` handle, on the page that renders it. The zaak block has no front-end script any more. The mijn-zaken block loads a script only when it shows tabs, with its own copy of React in it.
 - **Markup:** the components' HTML is now part of the page itself, so the empty `js-nlds-denhaag-tab-component` and `js-nlds-denhaag-case-card-component` elements are gone. Errors, and the message for having no zaken, use the Den Haag alert component instead of the `owc-mijn-services-error__heading` and `owc-mijn-services-error__message` elements. Headings and paragraphs use the NL Design System heading and paragraph components. Check custom CSS and scripts that target the old markup.
 - **Overridden templates** (see [Customizing Template Paths](#customizing-template-paths)): compare them with the views in `src/Views`. An override can call `Component::render` for the same component with the same fixed props as the plugin's views. Other props need a part compiled by your theme, otherwise nothing is rendered and Erling logs a warning.
 
