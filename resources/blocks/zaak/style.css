@@ -1,2 +1,3 @@
 /* Block styles */
 @import '@nl-design-system-candidate/heading-css/dist/heading.css';
+@import '../../css/loader.css';

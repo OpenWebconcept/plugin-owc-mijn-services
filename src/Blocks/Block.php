@@ -190,7 +190,6 @@ abstract class Block
 	 */
 	private function render_loader( array $attributes, WP_Block $block ): string
 	{
-		wp_enqueue_style( 'owc-mijn-services-loader' );
 		wp_enqueue_script( 'owc-mijn-services-loader', owc_mijn_services_url( 'resources/js/loader.js' ), array(), \VERSION, true );
 
 		return owc_mijn_services_render_view(

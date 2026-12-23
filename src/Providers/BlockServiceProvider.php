@@ -64,7 +64,6 @@ class BlockServiceProvider extends ServiceProvider
 		add_action( 'init', $this->flush_rewrite_rules( ... ) );
 		add_filter( 'block_categories_all', $this->register_block_category( ... ), 10, 2 );
 		add_action( 'init', $this->register_blocks( ... ) );
-		add_action( 'wp_enqueue_scripts', $this->enqueue_loader_style( ... ) );
 		add_action( 'template_redirect', $this->maybe_handle_information_object_download( ... ) );
 	}
 
@@ -134,20 +133,8 @@ class BlockServiceProvider extends ServiceProvider
 
 	public function register_blocks(): void
 	{
-		wp_register_style( 'owc-mijn-services-loader', owc_mijn_services_url( 'resources/css/loader.css' ), array(), \VERSION );
-
 		$this->register_mijn_zaken_block();
 		$this->register_single_zaak_block();
-	}
-
-	/**
-	 * @since NEXT
-	 */
-	public function enqueue_loader_style(): void
-	{
-		if (str_contains( (string) get_post_field( 'post_content', null, 'raw' ), '"clientSideLoading":true' )) {
-			wp_enqueue_style( 'owc-mijn-services-loader' );
-		}
 	}
 
 	/**
