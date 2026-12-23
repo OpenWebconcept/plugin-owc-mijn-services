@@ -127,7 +127,7 @@ abstract class Block
 			return $this->render_content( $attributes, $block_content, $block );
 		}
 
-		return $this->prepare( $attributes ) ?? $this->render_loading( $attributes, $block );
+		return $this->prepare( $attributes ) ?? $this->render_loader( $attributes, $block );
 	}
 
 	/**
@@ -188,13 +188,13 @@ abstract class Block
 	/**
 	 * @since NEXT
 	 */
-	private function render_loading( array $attributes, WP_Block $block ): string
+	private function render_loader( array $attributes, WP_Block $block ): string
 	{
-		wp_enqueue_style( 'owc-mijn-services-async-block', owc_mijn_services_url( 'resources/js/async-block.css' ), array(), \VERSION );
-		wp_enqueue_script( 'owc-mijn-services-async-block', owc_mijn_services_url( 'resources/js/async-block.js' ), array(), \VERSION, true );
+		wp_enqueue_style( 'owc-mijn-services-loader', owc_mijn_services_url( 'resources/css/loader.css' ), array(), \VERSION );
+		wp_enqueue_script( 'owc-mijn-services-loader', owc_mijn_services_url( 'resources/js/loader.js' ), array(), \VERSION, true );
 
 		return owc_mijn_services_render_view(
-			'owc-loading',
+			'owc-loader',
 			array(
 				'endpoint' => ZakenController::endpoint( $block->name ),
 				'body'     => array(
