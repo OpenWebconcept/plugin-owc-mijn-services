@@ -1,7 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [v0.25.0] - 2026-12-31
 
+-   Added: option to load zaken after the page has opened, in the mijn zaken and zaak blocks
 -   Fixed: look up a zaak at the supplier from the URL first when multiple suppliers are selected
 
 ## [v0.24.0] - 2026-12-10
