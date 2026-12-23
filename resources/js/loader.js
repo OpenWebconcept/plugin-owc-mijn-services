@@ -29,13 +29,15 @@
 
 	const load = async ( loader ) => {
 		const stopMessages = cycleMessages( loader );
+		const controller = new AbortController();
+		const timer = setTimeout( () => controller.abort(), TIMEOUT );
 
 		showState( loader, 'loading' );
 
 		try {
-			const response = await request( loader );
+			const response = await request( loader, controller.signal );
 
-			if ( 401 === response.status ) {
+			if ( [ 400, 401 ].includes( response.status ) ) {
 				showState( loader, 'expired' );
 
 				return;
@@ -45,6 +47,7 @@
 		} catch {
 			showState( loader, 'error' );
 		} finally {
+			clearTimeout( timer );
 			stopMessages();
 		}
 	};
@@ -66,29 +69,19 @@
 	};
 
 	const showState = ( loader, state ) => {
-		loader.setAttribute( 'aria-busy', String( 'loading' === state ) );
-
 		loader.querySelectorAll( '[data-state]' ).forEach( ( element ) => {
 			element.hidden = element.dataset.state !== state;
 		} );
 	};
 
-	const request = async ( loader ) => {
-		const controller = new AbortController();
-		const timer = setTimeout( () => controller.abort(), TIMEOUT );
-
-		try {
-			return await fetch( loader.dataset.endpoint, {
-				method: 'POST',
-				credentials: 'same-origin',
-				headers: { 'Content-Type': 'application/json' },
-				body: loader.dataset.body,
-				signal: controller.signal,
-			} );
-		} finally {
-			clearTimeout( timer );
-		}
-	};
+	const request = ( loader, signal ) =>
+		fetch( loader.dataset.endpoint, {
+			method: 'POST',
+			credentials: 'same-origin',
+			headers: { 'Content-Type': 'application/json' },
+			body: loader.dataset.body,
+			signal,
+		} );
 
 	const parse = async ( response ) => {
 		const data = response.ok ? await response.json() : {};

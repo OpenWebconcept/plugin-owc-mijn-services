@@ -605,7 +605,7 @@ msgid "Uw sessie is verlopen."
 msgstr ""
 
 #: src/Views/owc-loader.blade.php:37
-msgid "Log opnieuw in"
+msgid "Herlaad de pagina"
 msgstr ""
 
 #: src/Views/owc-loader.blade.php:40

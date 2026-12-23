@@ -41,11 +41,6 @@ describe( 'loader', () => {
 
 		expect( visible() ).toEqual( [ 'loading' ] );
 		expect( message() ).toBe( 'Loading' );
-		expect(
-			document
-				.querySelector( '.js-owc-mijn-services-loader' )
-				.getAttribute( 'aria-busy' )
-		).toBe( 'true' );
 
 		await jest.advanceTimersByTimeAsync( 3000 );
 		expect( message() ).toBe( 'Slow' );
@@ -137,14 +132,31 @@ describe( 'loader', () => {
 		expect( document.activeElement.textContent ).toBe( 'Zaken' );
 	} );
 
-	it( 'asks to log in again on a 401, and treats a 200 without html as an error', async () => {
+	it( 'keeps the time-out running while the body is read', async () => {
 		start(
-			jest.fn( async () =>
-				response( 401, { code: 'owcms_not_authenticated' } )
-			)
+			jest.fn( async ( url, { signal } ) => ( {
+				...response( 200 ),
+				json: () =>
+					new Promise( ( resolve, reject ) =>
+						signal.addEventListener( 'abort', () =>
+							reject( new Error( 'aborted' ) )
+						)
+					),
+			} ) )
 		);
-		await jest.advanceTimersByTimeAsync( 0 );
-		expect( visible() ).toEqual( [ 'expired' ] );
+		await jest.advanceTimersByTimeAsync( 89000 );
+		expect( visible() ).toEqual( [ 'loading' ] );
+
+		await jest.advanceTimersByTimeAsync( 1000 );
+		expect( visible() ).toEqual( [ 'error' ] );
+	} );
+
+	it( 'asks to reload on a 400 or 401, and treats a 200 without html as an error', async () => {
+		for ( const status of [ 400, 401 ] ) {
+			start( jest.fn( async () => response( status, {} ) ) );
+			await jest.advanceTimersByTimeAsync( 0 );
+			expect( visible() ).toEqual( [ 'expired' ] );
+		}
 
 		start( jest.fn( async () => response( 200, {} ) ) );
 		await jest.advanceTimersByTimeAsync( 0 );
