@@ -111,7 +111,7 @@ class ZakenController
 			$context['supplier']       = $this->string_param( $request, 'supplier' );
 
 			if ( ! $this->is_allowed_zaak( $context, $attributes )) {
-				return $this->invalid_request();
+				return array( 'html' => owc_mijn_services_render_view( 'owc-error', array( 'message' => __( 'De opgevraagde zaak is niet gevonden.', 'owc-mijn-services' ) ) ) );
 			}
 		}
 

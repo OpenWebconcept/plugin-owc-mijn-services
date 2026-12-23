@@ -31,7 +31,7 @@
 		</div>
 	</div>
 	<div class="owc-mijn-services-loader__state owc-mijn-services-loader__state--expired" data-state="expired" role="alert" hidden>
-		<p class="nl-paragraph owc-mijn-services-loader__text">{{ __('Uw sessie is verlopen.', 'owc-mijn-services') }} <a class="owc-mijn-services-loader__link" href="">{{ __('Log opnieuw in', 'owc-mijn-services') }}</a></p>
+		<p class="nl-paragraph owc-mijn-services-loader__text">{{ __('Uw sessie is verlopen.', 'owc-mijn-services') }} <a class="owc-mijn-services-loader__link" href="">{{ __('Herlaad de pagina', 'owc-mijn-services') }}</a></p>
 	</div>
 	<noscript>
 		<p class="nl-paragraph owc-mijn-services-loader__text">{{ __('Schakel JavaScript in om uw gegevens te bekijken.', 'owc-mijn-services') }}</p>
