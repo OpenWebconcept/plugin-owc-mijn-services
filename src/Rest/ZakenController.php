@@ -104,7 +104,7 @@ class ZakenController
 			return $this->invalid_request();
 		}
 
-		$context = array( 'release_session' => true );
+		$context = array();
 
 		if ($is_zaak) {
 			$context['identification'] = $this->string_param( $request, 'identification' );
@@ -118,7 +118,6 @@ class ZakenController
 		$block = new ( self::BLOCKS[ $block_name ]['class'] )();
 		$html  = $block->render_content(
 			$attributes,
-			'',
 			new WP_Block(
 				array(
 					'blockName' => $block_name,

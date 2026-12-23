@@ -11,9 +11,9 @@ const components = {
 	'.js-nlds-denhaag-status-component': Status,
 };
 
-const mount = ( container ) => {
+document.addEventListener( 'owcms:content-loaded', ( { target } ) => {
 	Object.entries( components ).forEach( ( [ selector, Component ] ) => {
-		const elements = container.querySelectorAll( selector );
+		const elements = target.querySelectorAll( selector );
 
 		elements.forEach( ( el ) => {
 			const props = datasetToProps( el.dataset );
@@ -21,9 +21,4 @@ const mount = ( container ) => {
 			root.render( <Component { ...props } /> );
 		} );
 	} );
-};
-
-document.addEventListener( 'DOMContentLoaded', () => mount( document ) );
-document.addEventListener( 'owcms:content-loaded', ( event ) =>
-	mount( event.target )
-);
+} );

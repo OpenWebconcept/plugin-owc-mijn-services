@@ -40,7 +40,7 @@ This block displays an overview of all Zaken, filtered by the selected supplier 
 
 ### Loading zaken after the page has opened
 
-Both blocks have the option "Client-side laden" (panel "Weergave", off by default). The page is sent without waiting for the zaaksysteem. A script fetches the zaken afterwards and puts them in place of a loading indicator.
+Both blocks send the page without waiting for the zaaksysteem. A script fetches the zaken afterwards and puts them in place of a loading indicator.
 
 - **Endpoints:** `POST /wp-json/owc-mijn-services/v1/zaken` and `POST /wp-json/owc-mijn-services/v1/zaak`. They render the same views as the page and answer with `{ "html": "…" }`, plus `"title"` for a zaak.
 - **Security:** requests from the site itself only, never cached, `401` when the DigiD or eHerkenning session has ended. The block settings are signed, so a visitor cannot change them.

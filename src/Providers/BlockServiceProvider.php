@@ -192,10 +192,6 @@ class BlockServiceProvider extends ServiceProvider
 						'type'    => 'string',
 						'default' => '-',
 					),
-					'clientSideLoading'  => array(
-						'type'    => 'boolean',
-						'default' => false,
-					),
 				),
 			)
 		);
@@ -232,10 +228,6 @@ class BlockServiceProvider extends ServiceProvider
 						'default' => true,
 					),
 					'byKVK'       => array(
-						'type'    => 'boolean',
-						'default' => false,
-					),
-					'clientSideLoading' => array(
 						'type'    => 'boolean',
 						'default' => false,
 					),

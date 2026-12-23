@@ -504,7 +504,6 @@ msgid "Zaken gekoppeld aan het KVK-nummer van de ingelogde gebruiker."
 msgstr ""
 
 #: resources/blocks/mijn-zaken/edit.js:429
-#: resources/blocks/zaak/edit.js:122
 msgid "Weergave"
 msgstr ""
 
@@ -612,10 +611,3 @@ msgstr ""
 msgid "Schakel JavaScript in om uw gegevens te bekijken."
 msgstr ""
 
-#: resources/js/components/ClientSideLoadingToggle.js:9
-msgid "Client-side laden"
-msgstr ""
-
-#: resources/js/components/ClientSideLoadingToggle.js:11
-msgid "De pagina wordt direct getoond. De zaken worden daarna met een apart verzoek opgehaald."
-msgstr ""

@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
--   Added: option to load zaken after the page has opened, in the mijn zaken and zaak blocks
+-   Changed: the mijn zaken and zaak blocks load their zaken after the page has opened
 
 ## [v0.24.0] - 2026-12-10
 

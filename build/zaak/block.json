@@ -21,10 +21,6 @@
     "byKVK": {
       "type": "boolean",
       "default": false
-    },
-    "clientSideLoading": {
-      "type": "boolean",
-      "default": false
     }
   },
   "supports": {

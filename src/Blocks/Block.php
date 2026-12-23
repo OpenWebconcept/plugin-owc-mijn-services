@@ -123,27 +123,21 @@ abstract class Block
 
 	final public function render( array $attributes, string $block_content, WP_Block $block ): string
 	{
-		if ( ! $this->loads_client_side( $attributes )) {
-			return $this->render_content( $attributes, $block_content, $block );
+		if ( ! $this->validate_zaak_clients( $attributes ) || $this->is_block_editor()) {
+			return $this->render_block( $attributes, $block_content, $block );
 		}
 
 		return $this->prepare( $attributes ) ?? $this->render_loader( $attributes, $block );
 	}
 
 	/**
-	 * Also called by the REST endpoint, with $context in place of the query vars of the page.
+	 * Called by the REST endpoint, with $context in place of the query vars of the page.
 	 *
 	 * @since NEXT
 	 */
-	public function render_content( array $attributes, string $block_content, WP_Block $block, array $context = array() ): string
+	public function render_content( array $attributes, WP_Block $block, array $context ): string
 	{
 		$this->context = $context;
-
-		$has_supplier_config = $this->validate_zaak_clients( $attributes );
-
-		if ( ! $has_supplier_config || $this->is_block_editor()) {
-			return $this->render_block( $attributes, $block_content, $block );
-		}
 
 		$error = $this->prepare( $attributes );
 
@@ -152,11 +146,11 @@ abstract class Block
 		}
 
 		// PHP locks the session per request, which would make other requests of this visitor wait.
-		if (( $context['release_session'] ?? false ) && PHP_SESSION_ACTIVE === session_status()) {
+		if (PHP_SESSION_ACTIVE === session_status()) {
 			session_write_close();
 		}
 
-		return $this->render_block( $attributes, $block_content, $block );
+		return $this->render_block( $attributes, '', $block );
 	}
 
 	/**
@@ -173,16 +167,6 @@ abstract class Block
 	public function get_title(): string
 	{
 		return $this->title;
-	}
-
-	/**
-	 * @since NEXT
-	 */
-	private function loads_client_side( array $attributes ): bool
-	{
-		return true === ( $attributes['clientSideLoading'] ?? false )
-			&& $this->validate_zaak_clients( $attributes )
-			&& ! $this->is_block_editor();
 	}
 
 	/**
