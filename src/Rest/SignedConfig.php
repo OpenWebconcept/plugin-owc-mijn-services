@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' )) {
 
 /**
  * The block settings reach the REST endpoint through the browser. The signature keeps a visitor
- * from changing them. Signed settings stay valid until the salts change.
+ * from changing them. Signed settings stay valid for a day.
  *
  * @since NEXT
  */
@@ -29,7 +29,7 @@ class SignedConfig
 {
 	public static function sign( array $config ): string
 	{
-		$json = (string) wp_json_encode( $config );
+		$json = (string) wp_json_encode( $config + array( 'exp' => time() + DAY_IN_SECONDS ) );
 
 		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Transport encoding, not obfuscation.
 		return rtrim( strtr( base64_encode( $json ), '+/', '-_' ), '=' ) . '.' . self::signature( $json );
@@ -48,7 +48,7 @@ class SignedConfig
 
 		$config = json_decode( $json, true );
 
-		return is_array( $config ) ? $config : null;
+		return is_array( $config ) && time() < ( $config['exp'] ?? 0 ) ? $config : null;
 	}
 
 	private static function signature( string $json ): string
