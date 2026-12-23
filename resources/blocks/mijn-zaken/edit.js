@@ -21,6 +21,7 @@ import { __, sprintf } from '@wordpress/i18n';
  * Internal dependencies.
  */
 import './editor.css';
+import { ClientSideLoadingToggle } from './../../js/components/ClientSideLoadingToggle';
 
 const ORDER_BY_OPTIONS = [
 	{ label: __( 'Standaard volgorde', 'owc-mijn-services' ), value: '' },
@@ -60,6 +61,7 @@ const Edit = ( { attributes, setAttributes } ) => {
 		perPage,
 		orderBy,
 		orderByDirection,
+		clientSideLoading,
 	} = attributes;
 
 	const suppliers = ( window?.owcMyServices?.zaakClientOptions ?? [] ).filter(
@@ -430,6 +432,10 @@ const Edit = ( { attributes, setAttributes } ) => {
 					initialOpen={ true }
 				>
 					<VStack >
+						<ClientSideLoadingToggle
+							clientSideLoading={ clientSideLoading }
+							setAttributes={ setAttributes }
+						/>
 						<ToggleControl
 							label={ __(
 								'Tabbladen tonen',
