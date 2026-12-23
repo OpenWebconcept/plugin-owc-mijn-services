@@ -26,8 +26,8 @@ const renderTabPanel = ( tab ) => {
 	return <EmptyMessage message={ tab.emptyMessage } />;
 };
 
-document.addEventListener( 'DOMContentLoaded', () => {
-	const mounts = document.querySelectorAll(
+const mount = ( container ) => {
+	const mounts = container.querySelectorAll(
 		'.js-nlds-denhaag-tab-component'
 	);
 
@@ -50,4 +50,9 @@ document.addEventListener( 'DOMContentLoaded', () => {
 
 		root.render( <Tabs tabData={ tabData } /> );
 	} );
-} );
+};
+
+document.addEventListener( 'DOMContentLoaded', () => mount( document ) );
+document.addEventListener( 'owcms:content-loaded', ( event ) =>
+	mount( event.target )
+);
