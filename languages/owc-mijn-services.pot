@@ -40,6 +40,7 @@ msgid "https://www.yard.nl"
 msgstr ""
 
 #: src/Blocks/Block.php:125
+#: src/Rest/ZakenController.php:142
 msgid "Je moet ingelogd zijn om deze informatie te kunnen zien."
 msgstr ""
 
@@ -503,6 +504,7 @@ msgid "Zaken gekoppeld aan het KVK-nummer van de ingelogde gebruiker."
 msgstr ""
 
 #: resources/blocks/mijn-zaken/edit.js:429
+#: resources/blocks/zaak/edit.js:122
 msgid "Weergave"
 msgstr ""
 
@@ -572,4 +574,48 @@ msgstr ""
 
 #: resources/blocks/zaak/edit.js:112
 msgid "Filteren op KVK is uitgeschakeld in de instellingen van de plugin."
+msgstr ""
+
+#: src/Rest/ZakenController.php:174
+msgid "Ongeldig verzoek."
+msgstr ""
+
+#: src/Views/owc-loading.blade.php:13
+msgid "We halen uw gegevens op."
+msgstr ""
+
+#: src/Views/owc-loading.blade.php:14
+msgid "Dit duurt iets langer dan normaal. Een moment geduld."
+msgstr ""
+
+#: src/Views/owc-loading.blade.php:15
+msgid "We zijn nog bezig. U hoeft de pagina niet te verversen."
+msgstr ""
+
+#: src/Views/owc-loading.blade.php:30
+msgid "Uw gegevens konden niet worden opgehaald."
+msgstr ""
+
+#: src/Views/owc-loading.blade.php:33
+msgid "Opnieuw proberen"
+msgstr ""
+
+#: src/Views/owc-loading.blade.php:37
+msgid "Uw sessie is verlopen."
+msgstr ""
+
+#: src/Views/owc-loading.blade.php:37
+msgid "Log opnieuw in"
+msgstr ""
+
+#: src/Views/owc-loading.blade.php:40
+msgid "Schakel JavaScript in om uw gegevens te bekijken."
+msgstr ""
+
+#: resources/js/components/ClientSideLoadingToggle.js:9
+msgid "Client-side laden"
+msgstr ""
+
+#: resources/js/components/ClientSideLoadingToggle.js:11
+msgid "De pagina wordt direct getoond. De zaken worden daarna met een apart verzoek opgehaald."
 msgstr ""
