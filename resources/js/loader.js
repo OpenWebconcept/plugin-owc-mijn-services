@@ -9,78 +9,80 @@
 
 	const init = () => {
 		document
-			.querySelectorAll( '.js-owc-async-block' )
-			.forEach( ( block ) => {
-				block
-					.querySelector( 'button' )
-					?.addEventListener( 'click', () => retry( block ) );
+			.querySelectorAll( '.js-owc-mijn-services-loader' )
+			.forEach( ( loader ) => {
+				loader
+					.querySelector( '.js-owc-mijn-services-loader-retry' )
+					?.addEventListener( 'click', () => retry( loader ) );
 
-				load( block );
+				load( loader );
 			} );
 	};
 
-	const retry = ( block ) => {
+	const retry = ( loader ) => {
 		// The button is about to be hidden, which would drop the keyboard focus.
-		block.tabIndex = -1;
-		block.focus();
+		loader.tabIndex = -1;
+		loader.focus();
 
-		load( block );
+		load( loader );
 	};
 
-	const load = async ( block ) => {
-		const stopMessages = cycleMessages( block );
+	const load = async ( loader ) => {
+		const stopMessages = cycleMessages( loader );
 
-		showState( block, 'loading' );
+		showState( loader, 'loading' );
 
 		try {
-			const response = await request( block );
+			const response = await request( loader );
 
 			if ( 401 === response.status ) {
-				showState( block, 'expired' );
+				showState( loader, 'expired' );
 
 				return;
 			}
 
-			showContent( block, await parse( response ) );
+			showContent( loader, await parse( response ) );
 		} catch {
-			showState( block, 'error' );
+			showState( loader, 'error' );
 		} finally {
 			stopMessages();
 		}
 	};
 
-	const cycleMessages = ( block ) => {
-		const messages = [ ...block.querySelectorAll( '[data-after]' ) ];
+	const cycleMessages = ( loader ) => {
+		const messages = [
+			...loader.querySelectorAll( '[data-after-seconds]' ),
+		];
 
 		const timers = messages.map( ( message ) =>
 			setTimeout( () => {
 				messages.forEach( ( other ) => {
 					other.hidden = other !== message;
 				} );
-			}, message.dataset.after * 1000 )
+			}, message.dataset.afterSeconds * 1000 )
 		);
 
 		return () => timers.forEach( clearTimeout );
 	};
 
-	const showState = ( block, state ) => {
-		block.setAttribute( 'aria-busy', String( 'loading' === state ) );
+	const showState = ( loader, state ) => {
+		loader.setAttribute( 'aria-busy', String( 'loading' === state ) );
 
-		block.querySelectorAll( '[data-state]' ).forEach( ( element ) => {
+		loader.querySelectorAll( '[data-state]' ).forEach( ( element ) => {
 			element.hidden = element.dataset.state !== state;
 		} );
 	};
 
-	const request = async ( block ) => {
+	const request = async ( loader ) => {
 		const controller = new AbortController();
 		const timer = setTimeout( () => controller.abort(), TIMEOUT );
 
 		try {
-			return await fetch( block.dataset.endpoint, {
+			return await fetch( loader.dataset.endpoint, {
 				method: 'POST',
 				credentials: 'same-origin',
 				headers: { 'Content-Type': 'application/json' },
-				body: block.dataset.body,
+				body: loader.dataset.body,
 				signal: controller.signal,
 			} );
 		} finally {
@@ -99,20 +101,20 @@
 	};
 
 	// The placeholder is removed, so the theme styles the content as it does without this script.
-	const showContent = ( block, { html, title = '' } ) => {
-		const hadFocus = block.contains( document.activeElement );
+	const showContent = ( loader, { html, title = '' } ) => {
+		const hadFocus = loader.contains( document.activeElement );
 
-		block.innerHTML = html;
-		block.dispatchEvent(
+		loader.innerHTML = html;
+		loader.dispatchEvent(
 			new CustomEvent( LOADED_EVENT, {
 				bubbles: true,
 				detail: { title },
 			} )
 		);
 
-		const elements = [ ...block.children ];
+		const elements = [ ...loader.children ];
 
-		block.replaceWith( ...block.childNodes );
+		loader.replaceWith( ...loader.childNodes );
 		reveal( elements );
 
 		if ( hadFocus && elements.length ) {

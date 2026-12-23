@@ -580,35 +580,35 @@ msgstr ""
 msgid "Ongeldig verzoek."
 msgstr ""
 
-#: src/Views/owc-loading.blade.php:13
+#: src/Views/owc-loader.blade.php:13
 msgid "We halen uw gegevens op."
 msgstr ""
 
-#: src/Views/owc-loading.blade.php:14
+#: src/Views/owc-loader.blade.php:14
 msgid "Dit duurt iets langer dan normaal. Een moment geduld."
 msgstr ""
 
-#: src/Views/owc-loading.blade.php:15
+#: src/Views/owc-loader.blade.php:15
 msgid "We zijn nog bezig. U hoeft de pagina niet te verversen."
 msgstr ""
 
-#: src/Views/owc-loading.blade.php:30
+#: src/Views/owc-loader.blade.php:30
 msgid "Uw gegevens konden niet worden opgehaald."
 msgstr ""
 
-#: src/Views/owc-loading.blade.php:33
+#: src/Views/owc-loader.blade.php:33
 msgid "Opnieuw proberen"
 msgstr ""
 
-#: src/Views/owc-loading.blade.php:37
+#: src/Views/owc-loader.blade.php:37
 msgid "Uw sessie is verlopen."
 msgstr ""
 
-#: src/Views/owc-loading.blade.php:37
+#: src/Views/owc-loader.blade.php:37
 msgid "Log opnieuw in"
 msgstr ""
 
-#: src/Views/owc-loading.blade.php:40
+#: src/Views/owc-loader.blade.php:40
 msgid "Schakel JavaScript in om uw gegevens te bekijken."
 msgstr ""
 

@@ -1,12 +1,12 @@
 const PLACEHOLDER = `
 	<main>
-		<div class="js-owc-async-block" data-endpoint="/wp-json/owc-mijn-services/v1/zaak" data-body='{"config":"signed"}'>
+		<div class="js-owc-mijn-services-loader" data-endpoint="/wp-json/owc-mijn-services/v1/zaak" data-body='{"config":"signed"}'>
 			<div data-state="loading" hidden>
-				<p data-after="0">Loading</p>
-				<p data-after="3" hidden>Slow</p>
-				<p data-after="10" hidden>Very slow</p>
+				<p data-after-seconds="0">Loading</p>
+				<p data-after-seconds="3" hidden>Slow</p>
+				<p data-after-seconds="10" hidden>Very slow</p>
 			</div>
-			<div data-state="error" hidden><button type="button">Retry</button></div>
+			<div data-state="error" hidden><button class="js-owc-mijn-services-loader-retry" type="button">Retry</button></div>
 			<div data-state="expired" hidden>Expired</div>
 		</div>
 	</main>`;
@@ -23,18 +23,18 @@ const visible = () =>
 	);
 
 const message = () =>
-	document.querySelector( '[data-after]:not([hidden])' ).textContent;
+	document.querySelector( '[data-after-seconds]:not([hidden])' ).textContent;
 
 const start = ( fetch ) => {
 	document.body.innerHTML = PLACEHOLDER;
 	global.fetch = fetch;
 
-	jest.isolateModules( () => require( './async-block' ) );
+	jest.isolateModules( () => require( './loader' ) );
 };
 
 beforeEach( () => jest.useFakeTimers() );
 
-describe( 'async-block', () => {
+describe( 'loader', () => {
 	it( 'changes the message while the request is pending', async () => {
 		start( jest.fn( () => new Promise( () => {} ) ) );
 		await jest.advanceTimersByTimeAsync( 0 );
@@ -43,7 +43,7 @@ describe( 'async-block', () => {
 		expect( message() ).toBe( 'Loading' );
 		expect(
 			document
-				.querySelector( '.js-owc-async-block' )
+				.querySelector( '.js-owc-mijn-services-loader' )
 				.getAttribute( 'aria-busy' )
 		).toBe( 'true' );
 
