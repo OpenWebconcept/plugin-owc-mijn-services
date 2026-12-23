@@ -45,7 +45,7 @@ Both blocks have the option "Client-side laden" (panel "Weergave", off by defaul
 - **Endpoints:** `POST /wp-json/owc-mijn-services/v1/zaken` and `POST /wp-json/owc-mijn-services/v1/zaak`. They render the same views as the page and answer with `{ "html": "…" }`, plus `"title"` for a zaak.
 - **Security:** requests from the site itself only, never cached, `401` when the DigiD or eHerkenning session has ended. The block settings are signed, so a visitor cannot change them.
 - **Texts and timing:** the view `owc-loading.blade.php`, which a theme can override like any other view.
-- **Styling:** `--zaken-loader-color`, `--zaken-loader-size` and `--zaken-loader-min-height`.
+- **Styling:** `--owc-mijn-services-zaken-loader-color`, `--owc-mijn-services-zaken-loader-size` and `--owc-mijn-services-zaken-loader-min-height`.
 
 #### Zaak title in the page title and breadcrumb
 
