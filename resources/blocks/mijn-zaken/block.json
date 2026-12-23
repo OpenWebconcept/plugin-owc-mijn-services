@@ -25,7 +25,8 @@
 		"orderByDirection": {
 			"type": "string",
 			"default": "-"
-		}
+		},
+		"clientSideLoading": { "type": "boolean", "default": false }
 	},
 	"supports": {
 		"html": false

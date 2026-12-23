@@ -16,9 +16,11 @@ import { __ } from '@wordpress/i18n';
  * Internal dependencies.
  */
 import './editor.css';
+import { ClientSideLoadingToggle } from './../../js/components/ClientSideLoadingToggle';
 
-export default function Edit( { attributes, setAttributes } ) {
-	const { zaakClient, zaakClients, byBSN, byKVK } = attributes;
+const Edit = ( { attributes, setAttributes } ) => {
+	const { zaakClient, zaakClients, byBSN, byKVK, clientSideLoading } =
+		attributes;
 
 	const suppliers = ( window?.owcMyServices?.zaakClientOptions ?? [] ).filter(
 		( opt ) => opt.value !== ''
@@ -116,6 +118,15 @@ export default function Edit( { attributes, setAttributes } ) {
 						</Notice>
 					) }
 				</PanelBody>
+				<PanelBody
+					title={ __( 'Weergave', 'owc-mijn-services' ) }
+					initialOpen={ true }
+				>
+					<ClientSideLoadingToggle
+						clientSideLoading={ clientSideLoading }
+						setAttributes={ setAttributes }
+					/>
+				</PanelBody>
 			</InspectorControls>
 			<div { ...useBlockProps() }>
 				<Placeholder
@@ -132,4 +143,6 @@ export default function Edit( { attributes, setAttributes } ) {
 			</div>
 		</>
 	);
-}
+};
+
+export default Edit;
