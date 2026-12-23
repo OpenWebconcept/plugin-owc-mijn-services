@@ -24,6 +24,7 @@ use OWC\My_Services\Macros\ZgwApiMacros;
 use OWC\My_Services\Providers\BladeServiceProvider;
 use OWC\My_Services\Providers\BlockServiceProvider;
 use OWC\My_Services\Providers\GatekeeperServiceProvider;
+use OWC\My_Services\Providers\RestServiceProvider;
 use OWC\My_Services\Providers\SettingsServiceProvider;
 use OWC\My_Services\Providers\WPCronServiceProvider;
 use Psr\Container\ContainerInterface;
@@ -70,6 +71,7 @@ final class Bootstrap
 			BlockServiceProvider::class,
 			GatekeeperServiceProvider::class,
 			WPCronServiceProvider::class,
+			RestServiceProvider::class,
 		);
 
 		foreach ($providers as &$provider) {
