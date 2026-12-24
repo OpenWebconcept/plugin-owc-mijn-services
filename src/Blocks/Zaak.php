@@ -136,9 +136,14 @@ class Zaak extends Block
 	 */
 	protected function retrieve_zaak_by_multiple_clients( string $identification ): ?ZaakEntity
 	{
-		$zaak = null;
+		$zaak    = null;
+		$clients = $this->clients;
 
-		foreach ($this->clients as $supplier_name => $client) {
+		if (isset( $clients[ $this->single_client_supplier_name ] )) {
+			$clients = array( $this->single_client_supplier_name => $clients[ $this->single_client_supplier_name ] ) + $clients;
+		}
+
+		foreach ($clients as $supplier_name => $client) {
 			try {
 				$zaak = $client->zaken()->expandOnly( self::EXPAND_WITH_ROLLEN )->filter( clone $this->zaken_filter )->first() ?: null;
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+-   Fixed: look up a zaak at the supplier from the URL first when multiple suppliers are selected
+
 ## [v0.24.0] - 2026-12-10
 
 -   Added: configurable log directory to keep log files outside the webroot
