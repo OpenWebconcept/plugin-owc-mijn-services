@@ -36,8 +36,8 @@ class Zaak extends Block
 			);
 		}
 
-		$identification = sanitize_text_field( (string) get_query_var( BlockServiceProvider::QUERY_VAR_ZAAK_IDENTIFICATION ) );
-		$supplier       = sanitize_text_field( (string) get_query_var( BlockServiceProvider::QUERY_VAR_SUPPLIER ) );
+		$identification = sanitize_text_field( (string) ( $this->context['identification'] ?? get_query_var( BlockServiceProvider::QUERY_VAR_ZAAK_IDENTIFICATION ) ) );
+		$supplier       = sanitize_text_field( (string) ( $this->context['supplier'] ?? get_query_var( BlockServiceProvider::QUERY_VAR_SUPPLIER ) ) );
 
 		if ( '' === $identification || '' === $supplier ) {
 			return owc_mijn_services_render_view( 'owc-error', array( 'message' => __( 'Er is geen zaaknummer of leverancier opgegeven om de zaak te kunnen tonen.', 'owc-mijn-services' ) ) );
@@ -72,6 +72,7 @@ class Zaak extends Block
 			return owc_mijn_services_render_view( 'owc-error', array( 'message' => __( 'De opgevraagde zaak is niet gevonden.', 'owc-mijn-services' ) ) );
 		}
 
+		$this->title         = (string) $zaak->title();
 		$information_objects = $this->get_zaak_informatie_objects( $zaak );
 
 		return owc_mijn_services_render_view(

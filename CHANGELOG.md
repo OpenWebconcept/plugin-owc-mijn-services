@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+-   Added: option to load zaken after the page has opened, in the mijn zaken and zaak blocks
+
 ## [v0.24.0] - 2026-12-10
 
 -   Added: configurable log directory to keep log files outside the webroot

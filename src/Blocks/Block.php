@@ -12,6 +12,8 @@ use OWC\My_Services\Auth\DigiD;
 use OWC\My_Services\Auth\eHerkenning;
 use OWC\My_Services\ContainerResolver;
 use OWC\My_Services\Providers\BlockServiceProvider;
+use OWC\My_Services\Rest\SignedConfig;
+use OWC\My_Services\Rest\ZakenController;
 use OWC\My_Services\Services\LoggerService;
 use OWC\My_Services\Settings\Adapters\ZaaktypeAdapter;
 use OWC\My_Services\Settings\ZaaktypeStartDates;
@@ -97,6 +99,23 @@ abstract class Block
 	 */
 	protected bool $only_current_zaken = false;
 
+	/**
+	 * @since NEXT
+	 */
+	protected array $context = array();
+
+	/**
+	 * @since NEXT
+	 */
+	protected string $title = '';
+
+	/**
+	 * False once a render found no DigiD or eHerkenning session.
+	 *
+	 * @since NEXT
+	 */
+	private bool $logged_in = true;
+
 	public function __construct()
 	{
 		$this->zaken_filter = new ZakenFilter();
@@ -104,12 +123,100 @@ abstract class Block
 
 	final public function render( array $attributes, string $block_content, WP_Block $block ): string
 	{
+		if ( ! $this->loads_client_side( $attributes )) {
+			return $this->render_content( $attributes, $block_content, $block );
+		}
+
+		return $this->prepare( $attributes ) ?? $this->render_loader( $attributes, $block );
+	}
+
+	/**
+	 * Also called by the REST endpoint, with $context in place of the query vars of the page.
+	 *
+	 * @since NEXT
+	 */
+	public function render_content( array $attributes, string $block_content, WP_Block $block, array $context = array() ): string
+	{
+		$this->context = $context;
+
 		$has_supplier_config = $this->validate_zaak_clients( $attributes );
 
 		if ( ! $has_supplier_config || $this->is_block_editor()) {
 			return $this->render_block( $attributes, $block_content, $block );
 		}
 
+		$error = $this->prepare( $attributes );
+
+		if (null !== $error) {
+			return $error;
+		}
+
+		// PHP locks the session per request, which would make other requests of this visitor wait.
+		if (( $context['release_session'] ?? false ) && PHP_SESSION_ACTIVE === session_status()) {
+			session_write_close();
+		}
+
+		return $this->render_block( $attributes, $block_content, $block );
+	}
+
+	/**
+	 * @since NEXT
+	 */
+	public function is_logged_in(): bool
+	{
+		return $this->logged_in;
+	}
+
+	/**
+	 * @since NEXT
+	 */
+	public function get_title(): string
+	{
+		return $this->title;
+	}
+
+	/**
+	 * @since NEXT
+	 */
+	private function loads_client_side( array $attributes ): bool
+	{
+		return true === ( $attributes['clientSideLoading'] ?? false )
+			&& $this->validate_zaak_clients( $attributes )
+			&& ! $this->is_block_editor();
+	}
+
+	/**
+	 * @since NEXT
+	 */
+	private function render_loader( array $attributes, WP_Block $block ): string
+	{
+		wp_enqueue_script( 'owc-mijn-services-loader', owc_mijn_services_url( 'resources/js/loader.js' ), array(), \VERSION, true );
+
+		return owc_mijn_services_render_view(
+			'owc-loader',
+			array(
+				'endpoint' => ZakenController::endpoint( $block->name ),
+				'body'     => array(
+					'config'         => SignedConfig::sign(
+						array(
+							'block'      => $block->name,
+							'attributes' => $attributes,
+						)
+					),
+					'identification' => (string) get_query_var( BlockServiceProvider::QUERY_VAR_ZAAK_IDENTIFICATION ),
+					'supplier'       => (string) get_query_var( BlockServiceProvider::QUERY_VAR_SUPPLIER ),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Returns the message to show when the block can't be rendered. Never calls the zaaksysteem.
+	 *
+	 * @since NEXT
+	 */
+	private function prepare( array $attributes ): ?string
+	{
 		try {
 			$e_herkenning = eHerkenning::make();
 
@@ -122,6 +229,8 @@ abstract class Block
 				throw new Exception( 'No BSN or KVK found.' );
 			}
 		} catch (Throwable $e) {
+			$this->logged_in = false;
+
 			return owc_mijn_services_render_view( 'owc-error', array( 'message' => __( 'Je moet ingelogd zijn om deze informatie te kunnen zien.', 'owc-mijn-services' ) ) );
 		}
 
@@ -162,7 +271,7 @@ abstract class Block
 			}
 		}
 
-		return $this->render_block( $attributes, $block_content, $block );
+		return null;
 	}
 
 	/**

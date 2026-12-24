@@ -38,6 +38,27 @@ Selecting a ZGW API supplier is the only configuration required in the block set
 
 This block displays an overview of all Zaken, filtered by the selected supplier and the social security number (BSN) of the currently logged-in citizen.
 
+### Loading zaken after the page has opened
+
+Both blocks have the option "Client-side laden" (panel "Weergave", off by default). The page is sent without waiting for the zaaksysteem. A script fetches the zaken afterwards and puts them in place of a loading indicator.
+
+- **Endpoints:** `POST /wp-json/owc-mijn-services/v1/zaken` and `POST /wp-json/owc-mijn-services/v1/zaak`. They render the same views as the page and answer with `{ "html": "…" }`, plus `"title"` for a zaak.
+- **Security:** requests from the site itself only, never cached, `401` when the DigiD or eHerkenning session has ended. The block settings are signed, so a visitor cannot change them.
+- **Texts and timing:** the view `owc-loader.blade.php`, which a theme can override like any other view.
+- **Styling:** `--owc-mijn-services-loader-color`, `--owc-mijn-services-loader-size` and `--owc-mijn-services-loader-min-height`.
+
+#### Zaak title in the page title and breadcrumb
+
+The page is rendered before the zaak is known. When the content is in place, the script fires `owcms:content-loaded` with the zaak title in `event.detail.title`:
+
+```js
+document.addEventListener('owcms:content-loaded', (event) => {
+    if (event.detail.title) {
+        document.title = event.detail.title;
+    }
+});
+```
+
 ### NLDS Components
 
 Both `owc-my-services/zaak` and `owc-my-services/mijn-zaken` blocks use components from the **NLDS (Nederlandse Design System)**.  

@@ -6,7 +6,8 @@
 	"scripts": {
 		"start": "wp-scripts start --webpack-src-dir=resources/blocks && npm run scss",
 		"build": "wp-scripts build --webpack-src-dir=resources/blocks && npm run scss",
-		"scss": "webpack --config webpack.scss.config.js --mode=production"
+		"scss": "webpack --config webpack.scss.config.js --mode=production",
+		"test": "wp-scripts test-unit-js"
 	},
 	"repository": {
 		"type": "git",
