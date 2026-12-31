@@ -28,6 +28,7 @@ use OWC\ZGW\Support\Collection;
 use Throwable;
 use WP_Block;
 use WP_Screen;
+
 use function OWC\ZGW\apiClientManager;
 
 /**
@@ -48,10 +49,29 @@ abstract class Block
 	 */
 	protected array $clients = array();
 
+	/**
+	 * @var ZakenFilter
+	 */
 	protected ZakenFilter $zaken_filter;
+
+	/**
+	 * @var string
+	 */
 	protected string $bsn;
+
+	/**
+	 * @var string
+	 */
 	protected string $kvk;
+
+	/**
+	 * @var string
+	 */
 	protected string $vestigings_nummer;
+
+	/**
+	 * @var string
+	 */
 	protected string $rsin;
 
 	/**
@@ -67,6 +87,7 @@ abstract class Block
 	 * Supplier name resolved for the legacy single `zaakClient` attribute.
 	 *
 	 * @since 0.17.0
+	 * @var string
 	 */
 	protected string $single_client_supplier_name = '';
 
@@ -100,19 +121,22 @@ abstract class Block
 	protected bool $only_current_zaken = false;
 
 	/**
-	 * @since NEXT
+	 * @since 0.25.0
+	 * @var array
 	 */
 	protected array $context = array();
 
 	/**
-	 * @since NEXT
+	 * @since 0.25.0
+	 * @var string
 	 */
 	protected string $title = '';
 
 	/**
 	 * False once a render found no DigiD or eHerkenning session.
 	 *
-	 * @since NEXT
+	 * @since 0.25.0
+	 * @var bool
 	 */
 	private bool $logged_in = true;
 
@@ -133,7 +157,7 @@ abstract class Block
 	/**
 	 * Also called by the REST endpoint, with $context in place of the query vars of the page.
 	 *
-	 * @since NEXT
+	 * @since 0.25.0
 	 */
 	public function render_content( array $attributes, string $block_content, WP_Block $block, array $context = array() ): string
 	{
@@ -160,7 +184,7 @@ abstract class Block
 	}
 
 	/**
-	 * @since NEXT
+	 * @since 0.25.0
 	 */
 	public function is_logged_in(): bool
 	{
@@ -168,7 +192,7 @@ abstract class Block
 	}
 
 	/**
-	 * @since NEXT
+	 * @since 0.25.0
 	 */
 	public function get_title(): string
 	{
@@ -176,7 +200,7 @@ abstract class Block
 	}
 
 	/**
-	 * @since NEXT
+	 * @since 0.25.0
 	 */
 	private function loads_client_side( array $attributes ): bool
 	{
@@ -186,7 +210,7 @@ abstract class Block
 	}
 
 	/**
-	 * @since NEXT
+	 * @since 0.25.0
 	 */
 	private function render_loader( array $attributes, WP_Block $block ): string
 	{
@@ -213,7 +237,8 @@ abstract class Block
 	/**
 	 * Returns the message to show when the block can't be rendered. Never calls the zaaksysteem.
 	 *
-	 * @since NEXT
+	 * @since 0.25.0
+	 * @throws Exception Authentication setup may throw an exception.
 	 */
 	private function prepare( array $attributes ): ?string
 	{
@@ -304,7 +329,7 @@ abstract class Block
 	 */
 	protected function validate_zaak_clients( array $attributes ): bool
 	{
-		if ( is_array( $attributes['zaakClients'] ?? null ) && 0 < count( $attributes['zaakClients'] )) {
+		if (is_array( $attributes['zaakClients'] ?? null ) && 0 < count( $attributes['zaakClients'] )) {
 			return true;
 		}
 
@@ -315,6 +340,7 @@ abstract class Block
 
 	/**
 	 * @since 0.5.0
+	 * @throws Exception No valid authentication filter could be applied.
 	 */
 	private function add_zaken_filter_args_by_auth_method( array $attributes ): void
 	{
@@ -352,11 +378,15 @@ abstract class Block
 		}
 
 		if (defined( 'REST_REQUEST' ) && REST_REQUEST) {
-			if ('edit' === ( $_GET['action'] ?? '' )) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only block-editor detection.
+			$action = isset( $_GET['action'] ) ? sanitize_key( wp_unslash( $_GET['action'] ) ) : '';
+			if ('edit' === $action) {
 				return true;
 			}
 
-			if ('user' === ( $_GET['_locale'] ?? '' )) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only block-editor detection.
+			$locale = isset( $_GET['_locale'] ) ? sanitize_key( wp_unslash( $_GET['_locale'] ) ) : '';
+			if ('user' === $locale) {
 				return true;
 			}
 		}
@@ -459,6 +489,8 @@ abstract class Block
 	 * @since 0.17.0
 	 * @since 0.21.0 Applies the configured start date per zaaktype.
 	 *
+	 * @param Client   $client
+	 * @param string   $supplier_name
 	 * @param string[] $zaaktype_identificaties
 	 */
 	private function fetch_zaken( Client $client, string $supplier_name, array $zaaktype_identificaties ): array
@@ -590,6 +622,8 @@ abstract class Block
 	 *
 	 * @since 0.20.0
 	 *
+	 * @param Client   $client
+	 * @param string   $supplier_name
 	 * @param string[] $urls
 	 * @return string[]|null
 	 */
@@ -652,6 +686,7 @@ abstract class Block
 				}
 			} catch (NotFoundException $e) {
 				// Skip suppliers that are not configured.
+				continue;
 			}
 		}
 	}
@@ -673,7 +708,7 @@ abstract class Block
 		$supplier_name        = (string) $zaak->getValue( 'supplier', '' );
 		$allowed_for_supplier = (array) ( $allowed_per_supplier[ $supplier_name ] ?? array() );
 
-		if ( ! $exclude_doc_docx && array() === $allowed_for_supplier ) {
+		if ( ! $exclude_doc_docx && array() === $allowed_for_supplier) {
 			return $zaakinformatie_objecten;
 		}
 
@@ -689,7 +724,7 @@ abstract class Block
 					return false;
 				}
 
-				if ( 0 < count( $allowed_for_supplier ) && ! in_array( $informatieobject->informatieobjecttype, $allowed_for_supplier, true )) {
+				if (0 < count( $allowed_for_supplier ) && ! in_array( $informatieobject->informatieobjecttype, $allowed_for_supplier, true )) {
 					return false;
 				}
 

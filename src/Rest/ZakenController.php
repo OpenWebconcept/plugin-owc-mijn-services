@@ -1,7 +1,4 @@
 <?php
-
-declare(strict_types=1);
-
 /**
  * REST controller for loading zaken after the page has opened.
  *
@@ -9,6 +6,8 @@ declare(strict_types=1);
  * @author  Yard | Digital Agency
  * @since   NEXT
  */
+
+declare(strict_types=1);
 
 namespace OWC\My_Services\Rest;
 
@@ -32,7 +31,7 @@ use WP_REST_Server;
  * The responses hold personal data of visitors who are not WordPress users. WordPress only sends
  * no-cache headers for its own users and allows any origin with credentials.
  *
- * @since NEXT
+ * @since 0.25.0
  */
 class ZakenController
 {
@@ -100,7 +99,7 @@ class ZakenController
 		$attributes = $config['attributes'] ?? null;
 		$is_zaak    = Zaak::class === self::BLOCKS[ $block_name ]['class'];
 
-		if ($block_name !== ( $config['block'] ?? null ) || ! is_array( $attributes )) {
+		if (( $config['block'] ?? null ) !== $block_name || ! is_array( $attributes )) {
 			return $this->invalid_request();
 		}
 
