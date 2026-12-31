@@ -1,7 +1,4 @@
 <?php
-
-declare(strict_types=1);
-
 /**
  * Register REST service provider.
  *
@@ -9,6 +6,8 @@ declare(strict_types=1);
  * @author  Yard | Digital Agency
  * @since   NEXT
  */
+
+declare(strict_types=1);
 
 namespace OWC\My_Services\Providers;
 
@@ -24,7 +23,7 @@ use OWC\My_Services\Rest\ZakenController;
 /**
  * Register REST service provider.
  *
- * @since NEXT
+ * @since 0.25.0
  */
 class RestServiceProvider extends ServiceProvider
 {
